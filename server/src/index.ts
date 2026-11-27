@@ -1,7 +1,12 @@
 import { APP_NAME } from "@cortex/shared"
 import { createApp } from "./app"
+import { openDb } from "./db/client"
+import { runMigrations } from "./db/migrate"
 import { env } from "./env"
 import { logger } from "./lib/logger"
+
+const { db } = openDb(env.dbPath)
+runMigrations(db)
 
 const app = createApp()
 

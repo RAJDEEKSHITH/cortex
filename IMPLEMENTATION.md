@@ -59,7 +59,7 @@ beautiful in both light and dark mode, data is safe (backups, exports).
 | **Mistake** | A category from a fixed list (+ free text on the attempt) explaining why you got stuck / failed. |
 | **Pattern** | From a fixed two-level list: category → pattern (e.g. `dp/bitmask-dp`). |
 | **Tag** | Free-form lowercase label for anything the pattern list misses. |
-| **Window** | Stats time range: `today`, `7d`, `30d`, `90d`, `1y`, `all` (inclusive of today; `7d` = today + previous 6 days). |
+| **Window** | Stats time range: `today`, `7d`, `30d`, `90d`, `1y`, `all` (inclusive of today; `7d` = today + previous 6 days, `1y` = 365 days). |
 | **Activity** | Any attempt (all types). Used for heatmap and streaks. |
 
 ---
@@ -446,12 +446,12 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
   `pattern` (csv pattern ids **or** category ids — category matches any pattern in it), `tag` (csv),
   `revision` (csv statuses), `source`, `contestId`, `outcome` (csv — matches first successful outcome; `unsolved` allowed),
   `starred` (bool), `dateField` (`solved` | `activity` | `created`, default `solved`), `from`, `to`,
-  `sort` (`solved` | `activity` | `created` | `title` | `rating`), `order` (`asc`|`desc`), `limit` (default 50, max 200), `offset`.
+  `sort` (`solved` | `activity` | `created` | `title` | `rating`, default `created`), `order` (`asc`|`desc`, default `desc`), `limit` (default 50, max 200), `offset`.
   → `{ items: ProblemListItem[], total }`.
   `ProblemListItem` = core fields + `patterns: string[]`, `tags: string[]`, `solutionCount`,
   `attemptCount`, `firstOutcome`.
   `dateField=activity` with `from`/`to` = problems having any attempt in range (used by heatmap click).
-- `POST /api/problems` — body: problem fields + `patterns[]`, `tags[]`, optional
+- `POST /api/problems` — body: problem fields + `patterns[]`, `tags[]`, optional `revisionStatus` (quick add "Add to revision"), optional
   `initialAttempt { type: "solve", outcome, date, timeTakenMin?, notes?, mistakes[] }`.
   → 201 `ProblemDetail`. URL duplicate → 409 `{ code: "DUPLICATE_URL", details: { id } }`.
 - `GET /api/problems/:id` → `ProblemDetail` = all fields + patterns, tags, solutions (ordered),
@@ -465,7 +465,7 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 
 ### Revision
 - `GET /api/revision/board?platform=&pattern=` → `{ to_revise: BoardCard[], revising: BoardCard[], confident: BoardCard[] }`
-  ordered by position. `BoardCard` = id, title, platform, difficultyLabel, rating, patterns (ids),
+  ordered by position. `BoardCard` = id, title, url, platform, difficultyLabel, rating, patterns (ids),
   keyInsight (present but UI hides by default), lastActivityOn, revisionStatusChangedAt, revisionCount.
 - `POST /api/revision/move` — `{ problemId, status, beforeId?, afterId? }` → `{ id, status, position }`.
   `status = "none"` removes from board. Moving to a new column updates `revision_status_changed_at`.
@@ -487,11 +487,11 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
   `upsolvePending`, `ratingDelta`.
 - `POST /api/contests`, `GET /api/contests/:id` (with its problems), `PATCH /api/contests/:id`, `DELETE /api/contests/:id`
   (problems keep existing; their contest link is nulled).
-- `GET /api/contests/upsolve` → problems with `contest_result = upsolve_pending` (oldest contest first).
-- `GET /api/contests/rating-history?platform=` → `{ date, rating, contestId, name }[]` (rated only, with rating_after).
+- `GET /api/contests/upsolve` → `ProblemListItem & { contest: { id, name, date } }[]` with `contest_result = upsolve_pending` (oldest contest first).
+- `GET /api/contests/rating-history?platform=` → `{ date, rating, contestId, name, platform, rank, ratingDelta }[]` (rated only, with rating_after).
 
 ### Todos
-- `GET /api/todos?status=active|done|all` → Todo[] (active by position; done by done_at desc).
+- `GET /api/todos?status=active|done|all` → Todo[] (active by position; done by done_at desc). Each Todo carries `problem: { id, title, platform } | null` for the link chip.
 - `POST /api/todos` (appended at top of active list), `PATCH /api/todos/:id` (text, done, problemId),
   `DELETE /api/todos/:id`, `POST /api/todos/move` `{ id, beforeId?, afterId? }`.
 
@@ -508,7 +508,7 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 - `GET /api/stats/recent?limit=10` → recent attempts joined with problem title/platform.
 
 ### Search (Phase 8)
-- `GET /api/search?q=&limit=` → `{ id, title, platform, snippet }[]` via FTS5 (prefix matching, BM25 rank).
+- `GET /api/search?q=&limit=` → `{ id, title, platform, difficultyLabel, rating, snippet }[]` via FTS5 (prefix matching, BM25 rank).
 
 ### Backup / export (Phase 8)
 - `GET /api/export/json` → full dump `{ schemaVersion, exportedAt, problems, problemPatterns, problemTags, solutions, attempts, attemptMistakes, contests, todos }`, as a download `cortex-backup-YYYY-MM-DD.json`.

@@ -4,9 +4,9 @@
 
 ## Status
 
-- **Current phase:** 1 — Shared domain & database
-- **Next step:** **1.1 Shared constants, schemas, utils**
-- **Last updated:** 2026-11-27 (Phase 0 done)
+- **Current phase:** 2 — API
+- **Next step:** **2.1 Server structure (validate, errors, logger)**
+- **Last updated:** 2026-11-27 (Phase 1 done)
 
 ## Checklist
 
@@ -18,9 +18,9 @@
 - [x] 0.5 Shortcut system (registry, provider, sequences, `?` overlay, /shortcuts page)
 
 ### Phase 1 — Shared domain & database
-- [ ] 1.1 Shared constants, schemas, utils (+ tests: url-detect, dates)
-- [ ] 1.2 Drizzle schema & migrations (+ db scripts, auto-migrate on start)
-- [ ] 1.3 Seed data
+- [x] 1.1 Shared constants, schemas, utils (+ tests: url-detect, dates)
+- [x] 1.2 Drizzle schema & migrations (+ db scripts, auto-migrate on start)
+- [x] 1.3 Seed data
 
 ### Phase 2 — API
 - [ ] 2.1 Server structure (validate, errors, logger)
@@ -115,6 +115,23 @@ Newest at the bottom. Format: `YYYY-MM-DD — decision — reason`.
 - 2026-11-27 — Registry adds two entries implied by the spec but missing from the §10 table: `session.open-link` (`o`, §9.10) and `todos.link-problem` (`mod+l`, §9.12). `mod+k` is `allowInInput` (palette reachable while typing; also stops the browser's own Ctrl+K).
 - 2026-11-27 — Every visible hint renders via `ShortcutKbd id=…` from the registry (top bar, sidebar tooltips, shortcuts page) so hints can't drift from bindings.
 - 2026-11-27 — `features/shortcuts/registry.ts` `SHORTCUTS` array is `// prettier-ignore` — one entry per line reads as a table.
+- 2026-11-27 — `shared/tsconfig.json` adds `lib: DOM` — `URL` (used by url-detect) is a web-standard global in both runtimes, and shared code runs in the browser; shared has no `@types/node`.
+- 2026-11-27 — Shared tests live in `shared/test/*.test.ts` (included in the shared typecheck) rather than next to the sources.
+- 2026-11-27 — `PatternId` / `MistakeId` / `PlatformId` are literal unions derived from the `as const` lists in `shared/constants`; zod schemas use `z.enum` on the derived tuples (one source of truth, typed lookups like `PATTERNS[id]`).
+- 2026-11-27 — Input schemas export two types: `XInput` (`z.input`, what the client sends — defaults optional) and `XData` (`z.output`, what the server gets after defaults/trim/dedupe). Entity/response schemas export one `z.infer` type.
+- 2026-11-27 — Query-string helpers in `shared/schemas/common.ts` (`csv`, `queryInt`, `queryBool`, `queryDate`, `queryId`) accept `a,b` and repeated keys; blank values = absent. The pattern filter accepts a pattern id **or** a category id (`patternFilterSchema`).
+- 2026-11-27 — Window math: `1y` = 365 days inclusive of today; `previousWindowRange()` gives the equal-length range before it (for stat deltas); `DEFAULT_WINDOW = "30d"` (server default when `window` is omitted).
+- 2026-11-27 — Problem list default sort `created desc` (spec named no default) — newest logged on top, and unsolved problems (null `first_solved_on`) aren't buried.
+- 2026-11-27 — Spec additions recorded in IMPLEMENTATION.md §8: `BoardCard.url` (card "Open link", session `o`); create problem accepts `revisionStatus` (quick add "Add to revision"); Todo carries a `problem` ref (chip title); upsolve rows = `ProblemListItem + contest {id,name,date}`; rating points add `platform, rank, ratingDelta` (chart tooltip, §9.11); search results add `difficultyLabel, rating` (palette, §9.15).
+- 2026-11-27 — Validation limits: title ≤ 300, key insight ≤ 1000, tags 1–32 chars (lowercased, no commas) and ≤ 20 per problem, patterns ≤ 20, `timeTakenMin` 1–1440, contest rating 0–5000, `problemsTotal` 1–50. A practice problem can't carry `contestId`/`contestResult` (400 on create; on PATCH the server checks the merged state).
+- 2026-11-27 — `attemptOutcomeIssue(type, outcome)` in shared is the single outcome rule (revision → no outcome, solve/resolve → required); create refines with it, the server re-applies it to merged PATCHes.
+- 2026-11-27 — DB: no SQL `CHECK` constraints on enum columns (zod validates at the API boundary; keeps migrations simple). Timestamps default in the app (`$defaultFn` / `$onUpdateFn`), not in SQL — raw SQL inserts must set `created_at`/`updated_at`.
+- 2026-11-27 — Extra index `solutions(problem_id, position)` (not in §6) — every read is "solutions of a problem in order", and the FK cascade benefits.
+- 2026-11-27 — `drizzle.config.ts` does not import `src/env.ts` (drizzle-kit loads config as CJS: no `import.meta`, no JSON import attributes); it repeats the default `./data/cortex.db` + `CORTEX_DB_PATH`.
+- 2026-11-27 — `db/client.ts` exports `openDb(path)` (pragmas + data-dir creation; `":memory:"` for tests), `Db`, `Tx`, `DbExecutor` (services take `DbExecutor` so callers own the transaction). `db/migrate.ts` exports `runMigrations(db)` and runs itself only when executed directly (`lib/is-main.ts`). Server start = open → migrate → listen; how the db reaches routes/services is decided in 2.1.
+- 2026-11-27 — Initial migration generated with `--name initial` → `server/drizzle/0000_initial.sql`.
+- 2026-11-27 — `recomputeProblemDerived(db, problemId)` implemented in 1.3 in `services/problems.ts` (its spec'd home) because the seed needs it; 2.2 builds the rest of the service around it.
+- 2026-11-27 — Seed: data in `server/src/db/seed-data/*` (contests, practice-core, practice-advanced, todos, types/helpers); dates written as "days ago" relative to today; deterministic PRNG (`mulberry32(42)`) adds filler revisions (every day 59–71 days ago → 15-day longest streak; ~25% of older days; last 14 days hand-written → current streak 7). Attempt order is asserted (solve until solved, resolve after). `--force` **wipes all tables** before seeding (dev only); without it the seed refuses if any problem exists.
 
 ## Session log
 
@@ -132,11 +149,19 @@ Newest at the bottom. Each entry: date · steps · summary · files · **how to 
 
 - 2026-11-27 · 0.5 · Shortcuts: `features/shortcuts/` — `registry.ts` (all 64 §10 entries, typed `ShortcutId`, scopes + labels), `match.ts` (event → combo, typing/modal detection), `shortcut-context.ts` (`useShortcut`, `useShortcutScope`), `shortcut-provider.tsx` (single `keydown` listener, `g x` sequences with 1s timeout, input-ignoring, dialog mode), `shortcut-kbd.tsx`, `search.ts`, `shortcut-list.tsx`, `shortcuts-overlay.tsx` (`?`). Wired now: `mod+k` (placeholder toast), `n` (quick add), `mod+b` (sidebar), `?`, `g d/p/r/c/t/k/s`, `/` on the shortcuts page, `escape` exits revision focus mode. `/shortcuts` page with instant search. Pages declare their scopes. Ran Prettier over the workspace (code only; `*.md` ignored). · Files: `client/src/features/shortcuts/*`, `client/src/app/layout/{global-shortcuts.tsx,nav-items.ts,app-sidebar.tsx,topbar.tsx,app-shell.tsx}`, `client/src/app/providers.tsx`, `client/src/pages/*` · Verify: `pnpm dev` → press `g` then `p` (Problems), `g` `k` (Shortcuts), `?` (overlay with Global + Navigation + page shortcuts; on /problems it also lists Problems list), `Ctrl+B` (sidebar collapses/expands), `n` (dialog opens; `n`/`g p` do nothing while it's open), click into the shortcuts search and type `g` (no navigation), type `revision` (list filters instantly), `/` focuses the search, collapsed-sidebar tooltips show `G then D`, on /revision/session press `Esc` → back to board. · Notes: key normalisation checked with a scratch script (12/12 cases); no browser automation this session.
 
+- 2026-11-27 · 1.1 · Shared domain: `constants/` (platforms, 124 patterns in 18 categories, 24 mistakes in 6 groups, enums + labels, rating buckets, windows, heatmap levels), `utils/` (`dates`: todayLocal, toLocalDate, isValidDateStr, parseDateStr, addDays, daysBetween, windowRange, previousWindowRange, eachDate, localDateOfIso; `format`: formatRelative, difficultyText; `url-detect`: detectFromUrl, titleFromSlug), `schemas/` (common helpers, errors, attempt, solution, problem, revision, contest, todo, stats, search, backup — entities + every §8 input/output). Vitest in shared: 44 tests (each platform URL, garbage input, window/addDays across month/year/leap boundaries, formatRelative, heat levels, rating buckets). · Files: `shared/src/{constants,utils,schemas}/*`, `shared/src/index.ts`, `shared/test/*`, `shared/{package.json,tsconfig.json}` · Verify: `pnpm test` → 44 passed. No UI change yet.
+
+- 2026-11-27 · 1.2 · Database: `db/schema.ts` (all §6 tables, FKs, indexes, typed enum columns), `db/client.ts` (WAL + foreign keys, creates data dir), `db/migrate.ts` (programmatic migrator, also `pnpm db:migrate`), `db/reset.ts` (deletes db + WAL/SHM, re-migrates; friendly error if the file is locked), `drizzle.config.ts`, migration `drizzle/0000_initial.sql`; server start now migrates before listening. Scripts `db:generate|migrate|studio|reset` wired. · Files: `server/{drizzle.config.ts,drizzle/*,package.json}`, `server/src/{db/client.ts,db/schema.ts,db/migrate.ts,db/reset.ts,lib/is-main.ts,env.ts,index.ts}` · Verify: `pnpm dev` → `server/data/cortex.db` appears; `pnpm db:studio` → open https://local.drizzle.studio and see 8 tables (+ `__drizzle_migrations`). Checked on a scratch DB: migrate is idempotent, reset works on Windows.
+
+- 2026-11-27 · 1.3 · Seed: 32 problems (20 LeetCode with labels, 7 Codeforces + 2 CodeChef with ratings, 2 AtCoder, 1 CSES), 33 solutions with C++ and complexities, 103 attempts over the last 150 days (all outcomes, revisions, re-solves, 30 mistake tags), 4 contests (3 Codeforces + 1 CodeChef; CF rating 1384 → 1452 → 1531 → 1487), 9 contest problems (5 in contest, 1 upsolved, 3 pending), board 5 / 3 / 4, 6 todos (2 linked, 2 done). Derived fields come from `recomputeProblemDerived`. · Files: `server/src/db/{seed.ts,seed-data/*}`, `server/src/services/problems.ts`, `server/package.json` · Verify: stop `pnpm dev`, run `pnpm db:reset && pnpm db:seed`, then `pnpm db:studio`: in `problems`, `first_solved_on` / `last_activity_on` are filled, "Arranging The Sheep" shows `upsolved`, "Implement Trie" has no dates. Running `pnpm db:seed` again refuses. Checked by SQL on a scratch DB: 0 derived-field mismatches, 0 invalid attempt rows, current streak 7, longest 15. · Notes: the real `server/data/cortex.db` is still empty (only created by a server start); seeding it is up to you.
+
 ## Known issues / tech debt
 
 - Search button in the top bar shows a "Command palette arrives in step 8.2" toast until 8.2.
 - Sidebar count badges (To Revise / upsolve pending / active todos) not shown yet — need the APIs from Phase 2; add when the matching client hooks exist (3.1+).
 - Client bundle is ~690 kB min (Vite >500 kB warning) — route-level `React.lazy` is planned in 8.4.
+- Duplicate-URL detection compares the trimmed URL exactly — `…/two-sum/` vs `…/two-sum/description/` count as different. URL normalisation is in the backlog.
+- For 2.1: Express 5 `req.query` is a getter, so `validate()` can't assign parsed values back onto it — keep parsed input elsewhere (e.g. `res.locals`) or redefine the property.
 
 ## Backlog (ideas — not in v1 scope)
 
@@ -148,3 +173,4 @@ Newest at the bottom. Each entry: date · steps · summary · files · **how to 
 - Weekly review page (what I learned this week, auto-generated from attempts + notes)
 - Motion library for list enter/exit and layout animations
 - Mobile / narrow layout
+- Normalise problem URLs (strip `/description/`, query, trailing slash) for duplicate detection

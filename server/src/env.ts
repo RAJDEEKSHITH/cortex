@@ -2,7 +2,7 @@ import path from "node:path"
 import pkg from "../package.json" with { type: "json" }
 
 // server/ package root, independent of the directory the process was started from.
-const SERVER_ROOT = path.join(import.meta.dirname, "..")
+export const SERVER_ROOT = path.join(import.meta.dirname, "..")
 
 function readPort(raw: string | undefined, fallback: number): number {
   const port = Number(raw)
