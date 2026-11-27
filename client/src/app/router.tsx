@@ -1,0 +1,59 @@
+import { createBrowserRouter, type RouteObject } from "react-router-dom"
+import { ContestDetailPage } from "@/pages/contest-detail"
+import { ContestsPage } from "@/pages/contests"
+import { DashboardPage } from "@/pages/dashboard"
+import { NotFoundPage } from "@/pages/not-found"
+import { ProblemDetailPage } from "@/pages/problem-detail"
+import { ProblemsPage } from "@/pages/problems"
+import { RevisionPage } from "@/pages/revision"
+import { RevisionSessionPage } from "@/pages/revision-session"
+import { SettingsPage } from "@/pages/settings"
+import { ShortcutsPage } from "@/pages/shortcuts"
+import { TodosPage } from "@/pages/todos"
+import { AppShell } from "./layout/app-shell"
+import type { RouteHandle } from "./route-handle"
+import { RouteError } from "./route-error"
+
+const page = (title: string): RouteHandle => ({ title })
+
+// Dev-only token preview; the static DEV check lets Vite drop it from production builds.
+const devRoutes: RouteObject[] = import.meta.env.DEV
+  ? [
+      {
+        path: "/_ui",
+        lazy: () => import("@/pages/ui-preview").then((m) => ({ Component: m.UiPreviewPage })),
+      },
+    ]
+  : []
+
+export const router = createBrowserRouter([
+  {
+    path: "/",
+    Component: AppShell,
+    ErrorBoundary: () => <RouteError fullScreen />,
+    children: [
+      {
+        // Pathless layer so a page error renders inside the shell (sidebar stays usable).
+        ErrorBoundary: () => <RouteError />,
+        children: [
+          { index: true, Component: DashboardPage, handle: page("Dashboard") },
+          { path: "problems", Component: ProblemsPage, handle: page("Problems") },
+          { path: "problems/:id", Component: ProblemDetailPage, handle: page("Problem") },
+          { path: "revision", Component: RevisionPage, handle: page("Revision") },
+          { path: "contests", Component: ContestsPage, handle: page("Contests") },
+          { path: "contests/:id", Component: ContestDetailPage, handle: page("Contest") },
+          { path: "todos", Component: TodosPage, handle: page("Todos") },
+          { path: "shortcuts", Component: ShortcutsPage, handle: page("Shortcuts") },
+          { path: "settings", Component: SettingsPage, handle: page("Settings") },
+          { path: "*", Component: NotFoundPage, handle: page("Not found") },
+        ],
+      },
+    ],
+  },
+  {
+    path: "/revision/session",
+    Component: RevisionSessionPage,
+    ErrorBoundary: () => <RouteError fullScreen />,
+  },
+  ...devRoutes,
+])

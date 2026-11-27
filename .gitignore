@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+dist-ssr/
+*.tsbuildinfo
+coverage/
+
+# Cortex data (never commit your database)
+server/data/
+server/exports/
+
+# env (no .env files are needed — all config has defaults in server/src/env.ts)
+.env
+.env.*
+!.env.example
+*.local
+
+# logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.sw?
+.DS_Store
+Thumbs.db

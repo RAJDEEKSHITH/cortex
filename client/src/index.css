@@ -1,0 +1,256 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Midnight Indigo — IMPLEMENTATION.md §4.2.
+ * This file is the ONLY place colors are defined. Components use the Tailwind utilities
+ * mapped below (bg-card, text-muted-foreground, text-easy, bg-heat-3, …).
+ */
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-highlight: var(--highlight);
+  --color-easy: var(--easy);
+  --color-medium: var(--medium);
+  --color-hard: var(--hard);
+
+  --color-heat-0: var(--heat-0);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+
+  --background: #f7f7fa;
+  --foreground: #12141c;
+  --card: #ffffff;
+  --card-foreground: #12141c;
+  --popover: #ffffff;
+  --popover-foreground: #12141c;
+  --primary: #5b4fe0;
+  --primary-foreground: #ffffff;
+  --secondary: #ecedf3;
+  --secondary-foreground: #12141c;
+  --muted: #eeeff4;
+  --muted-foreground: #5e6475;
+  --accent: #ecedf3;
+  --accent-foreground: #12141c;
+  --destructive: #e11d48;
+  --border: #e3e5ec;
+  --input: #d9dce5;
+  --ring: #5b4fe0;
+
+  --sidebar: #f1f2f6;
+  --sidebar-foreground: #12141c;
+  --sidebar-primary: #5b4fe0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5e7ee;
+  --sidebar-accent-foreground: #12141c;
+  --sidebar-border: #e3e5ec;
+  --sidebar-ring: #5b4fe0;
+
+  --brand-from: #4f46e5;
+  --brand-to: #9333ea;
+  --highlight: #0891b2;
+  --easy: #059669;
+  --medium: #d97706;
+  --hard: #e11d48;
+
+  /* GitHub's exact contribution ramp (light). */
+  --heat-0: #ebedf0;
+  --heat-1: #9be9a8;
+  --heat-2: #40c463;
+  --heat-3: #30a14e;
+  --heat-4: #216e39;
+
+  --chart-1: #5b4fe0;
+  --chart-2: #0891b2;
+  --chart-3: #059669;
+  --chart-4: #d97706;
+  --chart-5: #e11d48;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0a0b10;
+  --foreground: #e7e9ee;
+  --card: #13151d;
+  --card-foreground: #e7e9ee;
+  --popover: #191c26;
+  --popover-foreground: #e7e9ee;
+  --primary: #7c6cf6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e2130;
+  --secondary-foreground: #e7e9ee;
+  --muted: #1a1d27;
+  --muted-foreground: #8b90a0;
+  --accent: #1e2130;
+  --accent-foreground: #e7e9ee;
+  --destructive: #f43f5e;
+  --border: #252836;
+  --input: #2a2e3d;
+  --ring: #7c6cf6;
+
+  --sidebar: #0d0f15;
+  --sidebar-foreground: #e7e9ee;
+  --sidebar-primary: #7c6cf6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #181b25;
+  --sidebar-accent-foreground: #e7e9ee;
+  --sidebar-border: #1c1f2b;
+  --sidebar-ring: #7c6cf6;
+
+  --brand-from: #6366f1;
+  --brand-to: #a855f7;
+  --highlight: #22d3ee;
+  --easy: #34d399;
+  --medium: #fbbf24;
+  --hard: #fb7185;
+
+  /* GitHub's exact contribution ramp (dark). */
+  --heat-0: #161b22;
+  --heat-1: #0e4429;
+  --heat-2: #006d32;
+  --heat-3: #26a641;
+  --heat-4: #39d353;
+
+  --chart-1: #7c6cf6;
+  --chart-2: #22d3ee;
+  --chart-3: #34d399;
+  --chart-4: #fbbf24;
+  --chart-5: #fb7185;
+}
+
+/* Brand gradient — use sparingly (logo, active nav bar, CTA accents, chart highlight). */
+@utility bg-brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+}
+
+@utility text-brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  background-clip: text;
+  color: transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground text-sm;
+    font-feature-settings: "cv11", "ss01";
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    @apply font-mono;
+  }
+  ::selection {
+    @apply bg-primary/25;
+  }
+}
+
+/* Theme switch: suppress transitions for one frame so colors swap instantly (lib/theme.tsx). */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+/* Rendered markdown typography — fleshed out in step 4.2. */
+@layer components {
+  .markdown {
+    @apply text-sm leading-relaxed text-foreground;
+  }
+  .markdown > * + * {
+    @apply mt-3;
+  }
+  .markdown h1 {
+    @apply text-xl font-semibold;
+  }
+  .markdown h2 {
+    @apply text-base font-semibold;
+  }
+  .markdown h3 {
+    @apply text-sm font-semibold;
+  }
+  .markdown ul {
+    @apply list-disc pl-5;
+  }
+  .markdown ol {
+    @apply list-decimal pl-5;
+  }
+  .markdown a {
+    @apply text-primary underline-offset-4 hover:underline;
+  }
+  .markdown :not(pre) > code {
+    @apply rounded bg-muted px-1 py-0.5 text-[0.85em];
+  }
+  .markdown pre {
+    @apply overflow-x-auto rounded-lg bg-muted p-3 text-[13px];
+  }
+  .markdown blockquote {
+    @apply border-l-2 border-primary/50 pl-3 text-muted-foreground;
+  }
+}

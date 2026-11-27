@@ -1,0 +1,29 @@
+{
+  "name": "cortex",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @cortex/client --filter @cortex/server dev",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @cortex/client lint",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm --filter @cortex/client build",
+    "db:generate": "pnpm --filter @cortex/server db:generate",
+    "db:migrate": "pnpm --filter @cortex/server db:migrate",
+    "db:studio": "pnpm --filter @cortex/server db:studio",
+    "db:seed": "pnpm --filter @cortex/server db:seed",
+    "db:reset": "pnpm --filter @cortex/server db:reset",
+    "format": "prettier --write ."
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

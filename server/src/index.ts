@@ -1,0 +1,14 @@
+import { APP_NAME } from "@cortex/shared"
+import { createApp } from "./app"
+import { env } from "./env"
+import { logger } from "./lib/logger"
+
+const app = createApp()
+
+app.listen(env.port, (error) => {
+  if (error) {
+    logger.error(`Failed to start on port ${env.port}`, error)
+    process.exit(1)
+  }
+  logger.info(`${APP_NAME} API listening on http://localhost:${env.port} (db: ${env.dbPath})`)
+})
