@@ -8,7 +8,7 @@ import { logger } from "./lib/logger"
 const { db } = openDb(env.dbPath)
 runMigrations(db)
 
-const app = createApp()
+const app = createApp({ db, logRequests: env.isDev })
 
 app.listen(env.port, (error) => {
   if (error) {

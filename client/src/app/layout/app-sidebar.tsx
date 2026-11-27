@@ -9,14 +9,22 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
 import { isNavActive, MAIN_NAV, SETTINGS_NAV, type NavItem } from "./nav-items"
+import { useNavCounts } from "./use-nav-counts"
 
-function NavEntry({ item, active }: { item: NavItem; active: boolean }) {
+interface NavEntryProps {
+  item: NavItem
+  active: boolean
+  count?: number
+}
+
+function NavEntry({ item, active, count }: NavEntryProps) {
   const Icon = item.icon
   return (
     <SidebarMenuItem>
@@ -42,12 +50,16 @@ function NavEntry({ item, active }: { item: NavItem; active: boolean }) {
         <Icon className={active ? "text-primary" : "text-muted-foreground"} />
         <span>{item.label}</span>
       </SidebarMenuButton>
+      {count !== undefined && count > 0 && (
+        <SidebarMenuBadge className="text-[11px] text-muted-foreground">{count}</SidebarMenuBadge>
+      )}
     </SidebarMenuItem>
   )
 }
 
 export function AppSidebar() {
   const { pathname } = useLocation()
+  const counts = useNavCounts()
 
   return (
     <Sidebar collapsible="icon">
@@ -69,7 +81,12 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
               {MAIN_NAV.map((item) => (
-                <NavEntry key={item.to} item={item} active={isNavActive(item, pathname)} />
+                <NavEntry
+                  key={item.to}
+                  item={item}
+                  active={isNavActive(item, pathname)}
+                  count={counts[item.to]}
+                />
               ))}
             </SidebarMenu>
           </SidebarGroupContent>

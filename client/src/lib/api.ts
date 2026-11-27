@@ -61,3 +61,9 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, body),
   delete: <T = void>(path: string) => request<T>("DELETE", path),
 }
+
+/** Human-readable message for any thrown value (toasts, inline errors). */
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message
+  return "Something went wrong"
+}

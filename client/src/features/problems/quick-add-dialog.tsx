@@ -1,38 +1,45 @@
-import { Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
+import type { ProblemDetail } from "@cortex/shared"
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { QuickAddBody } from "./quick-add/quick-add-body"
 
 interface QuickAddDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-// Placeholder shell — the real form (IMPLEMENTATION.md §9.4) is built in step 3.2.
+/** Quick add (IMPLEMENTATION.md §9.4) — `N` from anywhere. */
 export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
+  const navigate = useNavigate()
+  // Bumped by "save & add another" to remount a fresh form (and refocus the link field).
+  const [formKey, setFormKey] = useState(0)
+
+  function handleSaved(problem: ProblemDetail, again: boolean) {
+    toast.success(`Logged ${problem.title}`, {
+      action: { label: "Open", onClick: () => void navigate(`/problems/${problem.id}`) },
+    })
+    if (again) setFormKey((k) => k + 1)
+    else onOpenChange(false)
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="gap-3 sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>New problem</DialogTitle>
           <DialogDescription>
-            Paste a link, pick patterns, log the outcome — in under 30 seconds.
+            Paste a link, pick patterns, log the outcome — done in under 30 seconds.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center gap-3 rounded-lg bg-muted px-4 py-6 text-muted-foreground">
-          <Sparkles className="size-4 text-primary" />
-          The quick-add form arrives in step 3.2.
-        </div>
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>Close</DialogClose>
-        </DialogFooter>
+        <QuickAddBody key={formKey} onSaved={handleSaved} onClose={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )

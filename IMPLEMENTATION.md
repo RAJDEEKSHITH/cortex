@@ -396,7 +396,8 @@ Called inside the same transaction after **any** attempt create/update/delete:
 - `first_solved_on` = MIN(date) of attempts with type ∈ {solve, resolve} and outcome ≠ failed, else null.
 - `last_activity_on` = MAX(date) of all attempts, else null.
 - If problem is a contest problem with `contest_result = upsolve_pending` and it now has a successful
-  attempt → set `contest_result = upsolved`.
+  attempt → set `contest_result = upsolved`. Reverse: `upsolved` with no successful attempt left (the
+  attempt was deleted/edited) → back to `upsolve_pending`.
 
 ### 7.2 Positions (`lib/positions.ts`, server)
 Fractional ordering for board and todos (ascending position = top to bottom). A move request gives
@@ -407,9 +408,14 @@ the neighbors in the target list **after** the drop: `beforeId` = item that ends
 - only `afterId` (dropped at top) → its position − 1
 - neither (empty list) → 0
 If the resulting gap to a neighbor is < 1e-6, renormalize that list to 0, 1, 2, … in the same transaction.
+- Board move with **no neighbors into a non-empty column** (keyboard `shift+h/l`, "Move to…", session
+  arrows) → appended at the bottom; same column with no neighbors → no-op. Quick add "Add to revision"
+  also appends to the bottom of To Revise. Todo move with no neighbors → top of the active list.
+- A neighbor that is no longer in the target list (stale client state) → 409 `CONFLICT`.
 
 ### 7.3 Stats (all accept `window` and `source` = `all | practice | contest`)
-Let `[from, to]` be the window range (to = today). `source` filters problems (and therefore their attempts).
+Let `[from, to]` be the window range (to = today). `source` filters problems (and therefore their attempts) —
+in the summary this includes streaks, board counts and `upsolvePending`.
 - **Problems solved** = count of problems with `first_solved_on` in range.
 - **New problems logged** = count of problems with `created_at` date in range.
 - **Revisions** = count of attempts type `revision` in range.
@@ -429,7 +435,11 @@ Let `[from, to]` be the window range (to = today). `source` filters problems (an
   date each occurred.
 - **Revision board counts** = problems per revision status (not windowed).
 - **Weak patterns** (all time, min 3 attempts): patterns ranked by share of attempts that were
-  `failed`/`read_editorial`/`needed_hint`.
+  `failed`/`read_editorial`/`needed_hint`. Only `solve`/`resolve` attempts count (revisions have no
+  outcome); patterns with no struggles are left out.
+- **Breakdown order**: display order of the shared lists. `byCategory`, `byPattern`, `byPlatform`
+  omit zero counts; `byDifficulty`, `byRatingBucket`, `bySource` always list every key (fixed axes).
+  A problem counts once per category even with several patterns in it.
 
 ---
 
@@ -480,27 +490,33 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 - `POST /api/problems/:id/attempts` — `{ type, outcome?, date, timeTakenMin?, notes?, mistakes[] }`.
   Rule: `solve` not allowed if the problem is already solved (use `resolve`) → 400 with helpful message;
   `revision` must have no outcome; others must. → 201 Attempt. Recomputes derived fields.
-- `PATCH /api/attempts/:id`, `DELETE /api/attempts/:id` → recompute derived fields.
+  History order is (date, id): `solve` attempts only up to the first successful solve, `resolve` only
+  after it (so a backdated failed solve before the first success is fine; a same-day second solve is
+  not). Create/patch are rejected only for *new* violations, so an already-inconsistent history
+  (e.g. after deleting the first solve) doesn't block unrelated edits. Dates after today → 400.
+- `PATCH /api/attempts/:id`, `DELETE /api/attempts/:id` → recompute derived fields. Delete is never blocked.
 
 ### Contests
 - `GET /api/contests?platform=` → Contest[] (newest first) each with `solvedInContest`, `upsolved`,
   `upsolvePending`, `ratingDelta`.
 - `POST /api/contests`, `GET /api/contests/:id` (with its problems), `PATCH /api/contests/:id`, `DELETE /api/contests/:id`
-  (problems keep existing; their contest link is nulled).
-- `GET /api/contests/upsolve` → `ProblemListItem & { contest: { id, name, date } }[]` with `contest_result = upsolve_pending` (oldest contest first).
+  (problems keep existing; their contest link is nulled). POST (201) and PATCH return `ContestDetail`.
+- `GET /api/contests/upsolve` → `ProblemListItem & { contest: { id, name, date } }[]` with `contest_result = upsolve_pending` (oldest contest first). Pending problems whose contest was deleted are not listed.
 - `GET /api/contests/rating-history?platform=` → `{ date, rating, contestId, name, platform, rank, ratingDelta }[]` (rated only, with rating_after).
 
 ### Todos
 - `GET /api/todos?status=active|done|all` → Todo[] (active by position; done by done_at desc). Each Todo carries `problem: { id, title, platform } | null` for the link chip.
 - `POST /api/todos` (appended at top of active list), `PATCH /api/todos/:id` (text, done, problemId),
-  `DELETE /api/todos/:id`, `POST /api/todos/move` `{ id, beforeId?, afterId? }`.
+  `DELETE /api/todos/:id`, `POST /api/todos/move` `{ id, beforeId?, afterId? }` → Todo (only active todos;
+  a done todo → 409). POST/PATCH return Todo.
 
 ### Stats
 - `GET /api/stats/summary?window=&source=` → counts from §7.3 (solved, newLogged, revisions,
   resolves {total, succeeded}, activeDays, honesty {ratio, byOutcome}, avgSolveMin, currentStreak,
   longestStreak, boardCounts, upsolvePending) **plus the same numbers for the previous equal-length
   window** (for ↑/↓ deltas; null for `all`).
-- `GET /api/stats/heatmap?mode=all|solves&year=YYYY` (omit year = last 365 days ending today)
+- `GET /api/stats/heatmap?mode=all|solves&year=YYYY` (omit year = last 365 days ending today; with a year =
+  Jan 1 – Dec 31 of that year, future days included with count 0; not source-filtered)
   → `{ from, to, days: { date, count, level }[], total, years: number[] }` (`years` = years with any activity).
 - `GET /api/stats/breakdown?window=&source=` → `{ byCategory, byPattern, byDifficulty, byRatingBucket, byPlatform, bySource }`.
 - `GET /api/stats/mistakes?window=&source=` → `{ mistakeId, count, lastOn }[]`.
@@ -903,7 +919,7 @@ Don't recreate what exists.**
 - Accept: 3 approaches with different complexities display cleanly; order persists.
 
 **4.4 Attempts & history**
-- Do: Log attempt dialog (§9.8), timeline with edit/delete, follow-up toast for board moves.
+- Do: timeline with edit/delete; wire the Log attempt dialog (§9.8, incl. the board follow-up toast — already built in 3.3 for the list's `a`) into the problem page.
 - Accept: logging a re-solve updates history, stats and last activity; editing a date recomputes derived fields.
 
 ### Phase 5 — Revision & todos
