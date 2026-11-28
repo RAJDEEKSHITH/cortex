@@ -60,7 +60,8 @@ export function TodoRow({
       onClick={onSelect}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "group relative flex h-11 items-center gap-2 rounded-lg px-2 transition-colors duration-150 hover:bg-muted/70",
+        // px-3 + gap-2 put the checkbox under the input's "+" icon and the text under its text.
+        "group relative flex h-11 items-center gap-2 rounded-lg px-3 transition-colors duration-150 hover:bg-muted/70",
         selected && "bg-primary/6 hover:bg-primary/8",
         isDragging && "z-10 bg-card shadow-lg ring-1 ring-border"
       )}
@@ -79,15 +80,13 @@ export function TodoRow({
           {...attributes}
           {...listeners}
           className={cn(
-            "grid size-6 shrink-0 cursor-grab place-items-center rounded text-muted-foreground/60 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing",
+            "absolute top-1/2 -left-6 grid size-6 -translate-y-1/2 cursor-grab place-items-center rounded text-muted-foreground/60 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none active:cursor-grabbing",
             HOVER_ONLY
           )}
         >
           <GripVertical className="size-4" />
         </button>
-      ) : (
-        <span className="size-6 shrink-0" />
-      )}
+      ) : null}
       <Checkbox
         aria-label={todo.done ? "Mark as not done" : "Mark as done"}
         checked={todo.done}

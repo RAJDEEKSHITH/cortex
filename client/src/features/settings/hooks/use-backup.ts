@@ -59,6 +59,20 @@ export function useImportBackup() {
   })
 }
 
+/** Replaces all data with an automatic SQLite backup (the server keeps a safety copy first). */
+export function useRestoreBackup() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string) =>
+      api.post<ImportResponse>(`/backups/${encodeURIComponent(name)}/restore`),
+    onSuccess: () => {
+      clearRecentProblems()
+      return queryClient.invalidateQueries()
+    },
+    meta: { errorTitle: "Restore failed — nothing was changed" },
+  })
+}
+
 export function useExportMarkdown() {
   return useMutation({
     mutationFn: () => api.post<MarkdownExportResponse>("/export/markdown"),

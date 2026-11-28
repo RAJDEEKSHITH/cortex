@@ -44,6 +44,10 @@ export const backupFileSchema = z.object({
 })
 export type BackupFile = z.infer<typeof backupFileSchema>
 
+/** `POST /api/backups/:name/restore` — the server only accepts names from the backup list. */
+export const backupRestoreParamsSchema = z.object({ name: z.string().min(1).max(200) })
+export type BackupRestoreParams = z.infer<typeof backupRestoreParamsSchema>
+
 export const backupListSchema = z.object({
   dir: z.string(),
   files: z.array(backupFileSchema),

@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import type { Db } from "../src/db/client"
 import { insertSeedData } from "../src/db/seed"
 import { AppError } from "../src/lib/errors"
-import { exportBackup, importBackup } from "../src/services/backup-json"
+import { clearAllData, exportBackup, importBackup } from "../src/services/backup-json"
+import { restoreBackup } from "../src/services/backup-restore"
 import {
   backupBeforeImport,
   ensureDailyBackup,
@@ -130,6 +131,32 @@ describe("SQLite backups", () => {
   it("prunes nothing when under the limit", () => {
     fs.writeFileSync(path.join(dir, "cortex-2026-01-01.db"), "")
     expect(pruneBackups(dir, /^cortex-\d{4}-\d{2}-\d{2}\.db$/)).toEqual([])
+  })
+})
+
+describe("Restore from a SQLite backup", () => {
+  it("brings back the backed-up data and keeps a safety copy of what it replaced", async () => {
+    const before = snapshot(db)
+    await ensureDailyBackup(db, dir, "2026-11-27")
+    db.transaction((tx) => clearAllData(tx))
+
+    const result = await restoreBackup(db, "cortex-2026-11-27.db", dir)
+
+    expect(result.imported.problems).toBe(before.problems.length)
+    expect(snapshot(db)).toEqual(before)
+    expect(fs.readdirSync(dir).filter((f) => f.startsWith("cortex-pre-import-"))).toHaveLength(1)
+    expect(searchProblems(db, "bananas", 5).length).toBeGreaterThan(0)
+  })
+
+  it("only accepts backup file names from the folder", async () => {
+    const before = snapshot(db)
+    for (const name of ["../cortex.db", "notes.txt", "cortex-2026-11-27.db.bak"]) {
+      await expect(restoreBackup(db, name, dir)).rejects.toMatchObject({ status: 400 })
+    }
+    await expect(restoreBackup(db, "cortex-2026-01-01.db", dir)).rejects.toMatchObject({
+      status: 404,
+    })
+    expect(snapshot(db)).toEqual(before)
   })
 })
 

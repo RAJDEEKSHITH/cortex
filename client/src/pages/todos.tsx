@@ -36,7 +36,7 @@ export function TodosPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <>
       <PageHeader
         title="Todos"
         description="Small things to get done — linked to problems when it helps."
@@ -68,7 +68,7 @@ export function TodosPage() {
           <TodoPanel status="done" list={done} />
         </TabsContent>
       </Tabs>
-    </div>
+    </>
   )
 }
 

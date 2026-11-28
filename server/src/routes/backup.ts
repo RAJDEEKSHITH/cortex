@@ -1,8 +1,9 @@
-import { backupSchema, todayLocal } from "@cortex/shared"
+import { backupRestoreParamsSchema, backupSchema, todayLocal } from "@cortex/shared"
 import { Router } from "express"
 import type { Db } from "../db/client"
 import { validate } from "../middleware/validate"
 import { exportBackup, importBackup } from "../services/backup-json"
+import { restoreBackup } from "../services/backup-restore"
 import { listBackups } from "../services/backups"
 import { exportMarkdown } from "../services/markdown-export"
 
@@ -30,6 +31,14 @@ export function backupRouter(db: Db, { backupsDir, exportsDir }: BackupDirs): Ro
   r.get("/backups", (_req, res) => {
     res.json(listBackups(backupsDir))
   })
+
+  r.post(
+    "/backups/:name/restore",
+    validate({ params: backupRestoreParamsSchema }),
+    async (req, res) => {
+      res.json(await restoreBackup(db, req.params.name, backupsDir))
+    }
+  )
 
   return r
 }

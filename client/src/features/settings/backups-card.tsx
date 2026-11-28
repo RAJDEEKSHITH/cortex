@@ -1,53 +1,53 @@
-import { DatabaseBackup } from "lucide-react"
-import type { BackupFile } from "@cortex/shared"
-import { DateText } from "@/components/common/date-text"
+import { useState } from "react"
+import { format, parseISO } from "date-fns"
+import { toast } from "sonner"
+import type { BackupFile, ImportResponse } from "@cortex/shared"
+import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { ErrorState } from "@/components/common/error-state"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { errorMessage } from "@/lib/api"
+import { isSafetyCopy } from "./backup-file"
+import { BackupRow } from "./backup-row"
 import { CopyPathButton } from "./copy-path-button"
-import { useBackups } from "./hooks/use-backup"
+import { useBackups, useRestoreBackup } from "./hooks/use-backup"
 
 const SHOWN = 8
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+const plural = (n = 0, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-function BackupRow({ file }: { file: BackupFile }) {
-  const preImport = file.name.startsWith("cortex-pre-import-")
-  return (
-    <li className="flex items-center gap-3 py-2 text-sm">
-      <DatabaseBackup className="size-4 shrink-0 text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{file.name}</span>
-      {preImport && (
-        <span className="hidden shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground sm:inline">
-          before import
-        </span>
-      )}
-      <span className="w-16 shrink-0 text-right text-muted-foreground tabular-nums">
-        {formatSize(file.sizeBytes)}
-      </span>
-      <DateText
-        value={file.modifiedAt}
-        className="w-20 shrink-0 text-right text-muted-foreground"
-      />
-    </li>
-  )
+function summary({ imported: i }: ImportResponse): string {
+  return [
+    plural(i.problems, "problem"),
+    plural(i.attempts, "attempt"),
+    plural(i.contests, "contest"),
+    plural(i.todos, "todo"),
+  ].join(", ")
 }
 
 export function BackupsCard() {
   const backups = useBackups()
+  const restore = useRestoreBackup()
+  const [restoring, setRestoring] = useState<BackupFile | null>(null)
+
+  function confirmRestore() {
+    if (!restoring) return
+    restore.mutate(restoring.name, {
+      onSuccess: (result) => {
+        toast.success(`Restored ${restoring.name}`, { description: summary(result) })
+        setRestoring(null)
+      },
+    })
+  }
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Automatic backups</CardTitle>
         <CardDescription>
-          A copy of the database is saved once a day when the server starts, and before every
-          import. The newest 14 of each kind are kept.
+          A copy of the database is saved once a day when the server starts, and a safety copy
+          before every import or restore. The newest 14 of each kind are kept. Restore puts
+          everything back the way it was in that file.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -81,7 +81,7 @@ export function BackupsCard() {
             ) : (
               <ul className="divide-y">
                 {backups.data.files.slice(0, SHOWN).map((file) => (
-                  <BackupRow key={file.name} file={file} />
+                  <BackupRow key={file.name} file={file} onRestore={setRestoring} />
                 ))}
               </ul>
             )}
@@ -93,6 +93,30 @@ export function BackupsCard() {
           </>
         )}
       </CardContent>
+      <ConfirmDialog
+        open={restoring !== null}
+        onOpenChange={(open) => {
+          if (!open && !restore.isPending) setRestoring(null)
+        }}
+        title="Restore this backup?"
+        description={
+          restoring && (
+            <>
+              <strong className="font-medium text-foreground">
+                Everything currently in Cortex is replaced
+              </strong>{" "}
+              with <span className="font-medium text-foreground">{restoring.name}</span>
+              {isSafetyCopy(restoring) ? " (the data from just before that import or restore)" : ""}
+              , saved {format(parseISO(restoring.modifiedAt), "MMM d, yyyy, HH:mm")}. What you have
+              now is kept as a safety copy in this list, so you can switch back.
+            </>
+          )
+        }
+        confirmLabel="Restore"
+        destructive
+        pending={restore.isPending}
+        onConfirm={confirmRestore}
+      />
     </Card>
   )
 }

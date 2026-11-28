@@ -13,6 +13,9 @@ export const KEEP_BACKUPS = 14
 const DAILY = /^cortex-\d{4}-\d{2}-\d{2}\.db$/
 const PRE_IMPORT = /^cortex-pre-import-\d{8}-\d{6}(-\d+)?\.db$/
 
+/** Only names this module writes count as backups (also keeps restore requests inside the folder). */
+export const isBackupFileName = (name: string) => DAILY.test(name) || PRE_IMPORT.test(name)
+
 /** Same-second pre-import copies get "-2", "-3"…; the unsuffixed one counts as "-1". */
 const chronoKey = (name: string) => name.replace(/(\d{6})\.db$/, "$1-1.db")
 /** Code-unit order (localeCompare may ignore punctuation such as "-"). */
@@ -66,7 +69,7 @@ export function listBackups(dir: string): BackupList {
   if (!fs.existsSync(dir)) return { dir, files: [] }
   const files = fs
     .readdirSync(dir)
-    .filter((name) => DAILY.test(name) || PRE_IMPORT.test(name))
+    .filter(isBackupFileName)
     .map((name) => {
       const stat = fs.statSync(path.join(dir, name))
       return { name, sizeBytes: stat.size, modifiedAt: stat.mtime.toISOString() }

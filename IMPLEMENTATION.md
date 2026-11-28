@@ -548,6 +548,10 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
   Import keeps ids/timestamps/derived fields as in the dump, rebuilds the search index; a broken reference or
   duplicate → 400 `BAD_REQUEST` and nothing changes. Import route accepts bodies up to 200 MB.
 - `GET /api/backups` → `{ dir, files: { name, sizeBytes, modifiedAt }[] }` (daily + pre-import files, newest first) — Settings' backups list.
+- `POST /api/backups/:name/restore` *(added 2026-11-28)* — replaces all data with one of those files. Only names
+  matching the daily / pre-import patterns are accepted (400 otherwise, 404 if missing). The file is copied to a
+  temp dir, migrated to the current schema, read with the JSON export code and written through the import path —
+  so a restore also takes a `cortex-pre-import-…` safety copy (restore that to undo). → `{ imported: counts }`.
 - Markdown export: a second export in the same minute gets a `-2` suffix; frontmatter strings are JSON-quoted
   (valid YAML), platform and patterns use display names, unknown ids print raw.
 
@@ -699,7 +703,8 @@ re-solve dialog skips the board follow-up toast (the session's own moves replace
   attempt moves the problem to Upsolved (§7.1).
 
 ### 9.12 Todos (`/todos`)
-Input at top ("Add a todo…", Enter adds). Tabs Active / Done. Rows: drag handle, checkbox, text
+Full content width like the other list pages (no centred column). Input at top ("Add a todo…", Enter adds);
+the row checkbox lines up under the input's "+" icon, the drag handle sits in the left gutter (shown on hover). Tabs Active / Done. Rows: drag handle, checkbox, text
 (inline edit on double-click or `e`), optional linked problem chip (link via `mod+l` search popover),
 delete. dnd-kit reorder (optimistic). Keyboard: `j/k` select, `x` toggle done, `e` edit, `Backspace`/`Delete`
 delete (with undo toast). Tab in the URL (`?tab=done`). Undo of a delete re-creates the todo
@@ -748,7 +753,8 @@ Toggle theme, Export backup), **Recent** (last 5 opened problems, localStorage).
 ### 9.16 Settings (`/settings`)
 Theme (Light / Dark / System). Data: **Download JSON backup** (fetched, then saved as a file — errors become toasts; the palette's "Export backup" does the same), **Import JSON backup** (file input →
 file checked in the browser with `backupSchema` first, then a confirm dialog with the file's counts explaining it replaces everything; success invalidates every query and clears Recent problems), **Export Markdown** (shows output folder path),
-backups info (location + list of recent backup files with dates). About: version, DB path.
+backups info (location + list of recent backup files with dates, "safety copy" tag on pre-import files,
+**Restore** button per file → confirm dialog → success toast with counts; invalidates every query and clears Recent problems). About: version, DB path.
 
 ### 9.17 Client data layer
 - `lib/api.ts`: `api.get/post/patch/put/delete<T>(path, body?)` → typed JSON; throws `ApiError { status, code, message, details }`
