@@ -16,16 +16,17 @@ import {
 } from "@/components/ui/sidebar"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
 import { isNavActive, MAIN_NAV, SETTINGS_NAV, type NavItem } from "./nav-items"
-import { useNavCounts } from "./use-nav-counts"
+import { useNavCounts, type NavCount } from "./use-nav-counts"
 
 interface NavEntryProps {
   item: NavItem
   active: boolean
-  count?: number
+  count?: NavCount
 }
 
 function NavEntry({ item, active, count }: NavEntryProps) {
   const Icon = item.icon
+  const pending = count !== undefined && count.value > 0 ? count : undefined
   return (
     <SidebarMenuItem>
       {active && (
@@ -40,6 +41,7 @@ function NavEntry({ item, active, count }: NavEntryProps) {
           children: (
             <>
               {item.label}
+              {pending && <span className="opacity-70">· {pending.text}</span>}
               <ShortcutKbd id={item.shortcutId} />
             </>
           ),
@@ -49,9 +51,24 @@ function NavEntry({ item, active, count }: NavEntryProps) {
       >
         <Icon className={active ? "text-primary" : "text-muted-foreground"} />
         <span>{item.label}</span>
+        {pending && <span className="sr-only">, {pending.text}</span>}
       </SidebarMenuButton>
-      {count !== undefined && count > 0 && (
-        <SidebarMenuBadge className="text-[11px] text-muted-foreground">{count}</SidebarMenuBadge>
+      {pending && (
+        <>
+          {/* Expanded: a pill that says what it counts. Collapsed to icons: a notification-style number on the icon (text in the tooltip). */}
+          <SidebarMenuBadge
+            aria-hidden
+            className="rounded-full bg-primary/10 px-2 text-[11px] font-medium text-primary peer-hover/menu-button:text-primary peer-data-active/menu-button:text-primary"
+          >
+            {pending.text}
+          </SidebarMenuBadge>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-1 -right-1 hidden h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-sidebar group-data-[collapsible=icon]:flex"
+          >
+            {pending.value > 99 ? "99+" : pending.value}
+          </span>
+        </>
       )}
     </SidebarMenuItem>
   )

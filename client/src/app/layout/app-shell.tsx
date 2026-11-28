@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useState, type CSSProperties } from "react"
 import { Outlet } from "react-router-dom"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { CommandPalette } from "@/features/command/command-palette"
@@ -11,6 +11,9 @@ import { PREF_KEYS, readBoolPref, writePref } from "@/lib/ui-prefs"
 import { AppSidebar } from "./app-sidebar"
 import { GlobalShortcuts } from "./global-shortcuts"
 import { Topbar } from "./topbar"
+
+// 15rem (shadcn default 16rem): the nav labels and count pills fit with room to spare.
+const SIDEBAR_SIZE = { "--sidebar-width": "15rem" } as CSSProperties
 
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(() => readBoolPref(PREF_KEYS.sidebarOpen, true))
@@ -34,7 +37,7 @@ export function AppShell() {
 
   return (
     <QuickAddContext value={openQuickAdd}>
-      <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarChange}>
+      <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarChange} style={SIDEBAR_SIZE}>
         <AppSidebar />
         <SidebarInset className="min-w-0">
           <Topbar onSearch={openSearch} onNewProblem={openBlankQuickAdd} />

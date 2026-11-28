@@ -1,12 +1,9 @@
 import { Plus, Search } from "lucide-react"
-import { useMatches } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ThemeToggle } from "@/features/settings/theme-toggle"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
-import { titleFromMatches } from "../route-handle"
 
 interface TopbarProps {
   onSearch: () => void
@@ -14,8 +11,6 @@ interface TopbarProps {
 }
 
 export function Topbar({ onSearch, onNewProblem }: TopbarProps) {
-  const title = titleFromMatches(useMatches())
-
   return (
     <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
       <Tooltip>
@@ -26,8 +21,6 @@ export function Topbar({ onSearch, onNewProblem }: TopbarProps) {
           Toggle sidebar <ShortcutKbd id="global.toggle-sidebar" />
         </TooltipContent>
       </Tooltip>
-      <Separator orientation="vertical" className="mx-1 h-4 self-center" />
-      <span className="min-w-0 truncate font-medium">{title}</span>
 
       <div className="ml-auto flex items-center gap-2">
         <Button

@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 interface PageHeaderProps {
-  title: ReactNode
+  title: string
   description?: ReactNode
   actions?: ReactNode
   className?: string

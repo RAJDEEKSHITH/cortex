@@ -574,12 +574,15 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 | `/settings` | Settings | Settings · `Settings` (pinned bottom) |
 | `*` | Not found | — |
 
-Sidebar badges: Revision shows To Revise count; Contests shows upsolve-pending count; Todos shows active count.
+Sidebar badges (always visible, say what they count): Revision "N to revise" (To Revise column); Contests
+"N to upsolve" (upsolve pending); Todos "N to do" (active). Tinted primary pill, hidden at 0; collapsed to icons → a
+notification-style number badge on the icon's top-right (filled primary, `99+` cap) and the text in the tooltip. Sidebar width 15rem.
 
 ### 9.2 App shell
 - **Sidebar** (shadcn `sidebar`): logo (tonal gradient mark + "Cortex" + tagline on hover/expanded),
   nav items, active item with indigo indicator bar, collapse with `mod+b`.
-- **Top bar**: page title/breadcrumb, search button showing `Ctrl K` (opens palette), **New problem**
+- **Top bar**: no page title (the page's own heading is the title; the active sidebar item shows where
+  you are) — sidebar toggle on the left, then search button showing `Ctrl K` (opens palette), **New problem**
   primary button (`N`), theme toggle (sun/moon/monitor menu).
 - Global: `QueryClientProvider` (staleTime 30s, refetchOnWindowFocus true, retry 1), `Toaster`
   (bottom-right), `ThemeProvider`, `ShortcutProvider`, error boundary with friendly fallback.
@@ -612,7 +615,9 @@ Order of fields (keyboard flows top → bottom, `mod+enter` saves, `mod+shift+en
 After save: toast "Logged Two Sum" with **Open** action. Target: logging a problem in < 30s.
 
 ### 9.5 Problems page
-- Header: title + count, **New problem** button.
+- Header: plain "Problems" title; the description line carries the count — "32 problems · searchable by title,
+  notes and solutions." or, with filters, "6 of 32 problems match these filters." No page-level New problem
+  button (the top bar has it on every page; the empty state keeps one).
 - Toolbar: search input (`/` focuses), filter popovers: Platform, Difficulty (labels + rating range
   slider), Patterns (grouped multi-select), Tags, Revision status, Source, Outcome, Starred, Date
   (field + presets Today / 7d / 30d / 90d / 1y / All / custom range). Active filters show as removable
@@ -711,7 +716,7 @@ delete (with undo toast). Tab in the URL (`?tab=done`). Undo of a delete re-crea
 (new id) and puts it back between its old neighbors (or marks it done again).
 
 ### 9.13 Dashboard (`/`)
-Top: greeting + date, **window selector** pills (Today / 7d / 30d / 90d / 1y / All; keys `1`–`6`,
+Top: "Dashboard" title + today's date (no greeting), **window selector** pills (Today / 7d / 30d / 90d / 1y / All; keys `1`–`6`,
 remembered in localStorage) and **source toggle** (All / Practice / Contest).
 1. **Stat cards row**: Problems solved (Δ vs previous window), Revisions, Re-solves (succeeded/total),
    Active days, Current streak (lucide `Flame` icon, `--highlight` color when > 0, longest streak as

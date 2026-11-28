@@ -22,6 +22,9 @@ export function ProblemsPage() {
   const list = useProblemList(filters)
   const items = list.data?.pages.flatMap((page) => page.items) ?? []
   const total = list.data?.pages[0]?.total ?? 0
+  // The unfiltered list is the same cached query the page uses without filters — no extra request then.
+  const all = useProblemList({})
+  const allTotal = all.data?.pages[0]?.total
 
   const newProblem = (
     <Button onClick={() => openQuickAdd()} className="gap-2">
@@ -34,18 +37,14 @@ export function ProblemsPage() {
   return (
     <>
       <PageHeader
-        title={
-          <span className="flex items-baseline gap-2.5">
-            Problems
-            {list.data && (
-              <span className="text-base font-normal text-muted-foreground tabular-nums">
-                {total}
-              </span>
-            )}
-          </span>
+        title="Problems"
+        description={
+          <ProblemCount
+            total={list.data ? total : undefined}
+            allTotal={allTotal}
+            filtered={hasFilters}
+          />
         }
-        description="Everything you've solved, searchable and filterable."
-        actions={newProblem}
       />
 
       <div className="mb-4 space-y-3">
@@ -99,6 +98,34 @@ export function ProblemsPage() {
           />
         </div>
       )}
+    </>
+  )
+}
+
+const problems = (n: number) => `${n} problem${n === 1 ? "" : "s"}`
+
+/** The header line: how many problems, and how far the filters narrowed them. */
+function ProblemCount({
+  total,
+  allTotal,
+  filtered,
+}: {
+  total: number | undefined
+  allTotal: number | undefined
+  filtered: boolean
+}) {
+  if (total === undefined) return <>Searchable by title, notes and solutions.</>
+  if (filtered && allTotal !== undefined) {
+    return (
+      <span className="tabular-nums">
+        {total} of {problems(allTotal)} match these filters.
+      </span>
+    )
+  }
+  return (
+    <>
+      <span className="tabular-nums">{problems(total)}</span> · searchable by title, notes and
+      solutions.
     </>
   )
 }
