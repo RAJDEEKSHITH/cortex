@@ -18,7 +18,7 @@ import type { Solution } from "@cortex/shared"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
-import { restrictToHorizontalAxis } from "./restrict-horizontal"
+import { restrictToHorizontalAxis } from "@/lib/dnd-modifiers"
 import { SortableSolutionTab } from "./sortable-solution-tab"
 
 interface SolutionTabStripProps {

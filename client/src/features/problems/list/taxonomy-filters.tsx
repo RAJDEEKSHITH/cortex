@@ -2,8 +2,8 @@ import { isPatternCategoryId, isPatternId } from "@cortex/shared"
 import type { ProblemListFilters } from "@/lib/query-keys"
 import { useTags } from "../hooks/use-problems"
 import { PatternPicker } from "../pattern-picker"
-import { CheckList } from "./check-list"
-import { FilterPopover } from "./filter-popover"
+import { CheckList } from "@/components/common/check-list"
+import { FilterPopover } from "@/components/common/filter-popover"
 
 interface TaxonomyFiltersProps {
   filters: ProblemListFilters

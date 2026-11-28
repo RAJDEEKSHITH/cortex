@@ -54,11 +54,21 @@ interface LogAttemptFormProps {
   initialType?: AttemptType
   /** Edit this attempt instead of logging a new one. */
   attempt?: Attempt
+  /** Offer the board follow-up toast after a revision / re-solve (off in the revision session). */
+  boardFollowUp?: boolean
+  onLogged?: (attempt: Attempt) => void
   onDone: () => void
 }
 
 /** §9.8 fields. Solve while unsolved; afterwards Revision (reading) or Re-solve (coding). */
-export function LogAttemptForm({ problem, initialType, attempt, onDone }: LogAttemptFormProps) {
+export function LogAttemptForm({
+  problem,
+  initialType,
+  attempt,
+  boardFollowUp = true,
+  onLogged,
+  onDone,
+}: LogAttemptFormProps) {
   const solved = problem.firstSolvedOn !== null
   const editing = attempt !== undefined
   const [type, setType] = useState<AttemptType>(
@@ -107,9 +117,10 @@ export function LogAttemptForm({ problem, initialType, attempt, onDone }: LogAtt
       return
     }
     create.mutate(parsed.data, {
-      onSuccess: () => {
+      onSuccess: (created) => {
         toast.success(`${ATTEMPT_TYPE_LABELS[type]} logged`, { description: problem.title })
-        if (type !== "solve" && problem.revisionStatus !== "none") {
+        onLogged?.(created)
+        if (boardFollowUp && type !== "solve" && problem.revisionStatus !== "none") {
           showBoardFollowUp(problem.id, problem.title, problem.revisionStatus)
         }
         onDone()

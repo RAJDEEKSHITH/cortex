@@ -3,9 +3,9 @@ import { RATING_MAX, RATING_MIN } from "@cortex/shared"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import type { ProblemListFilters } from "@/lib/query-keys"
-import { CheckList } from "./check-list"
+import { CheckList } from "@/components/common/check-list"
 import { DIFFICULTY_OPTIONS } from "./filter-options"
-import { FilterPopover } from "./filter-popover"
+import { FilterPopover } from "@/components/common/filter-popover"
 
 interface DifficultyFilterProps {
   filters: ProblemListFilters

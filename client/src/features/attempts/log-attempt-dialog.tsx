@@ -16,6 +16,8 @@ interface LogAttemptDialogProps {
   initialType?: AttemptType
   /** Edit this attempt instead of logging a new one (problem page history). */
   attempt?: Attempt
+  boardFollowUp?: boolean
+  onLogged?: (attempt: Attempt) => void
 }
 
 /** Log attempt (IMPLEMENTATION.md §9.8) — `a` on the problems list and problem page; also edits. */
@@ -24,6 +26,8 @@ export function LogAttemptDialog({
   onClose,
   initialType,
   attempt,
+  boardFollowUp,
+  onLogged,
 }: LogAttemptDialogProps) {
   // Keep showing the last content while the dialog animates out.
   const [last, setLast] = useState({ problem, attempt })
@@ -46,6 +50,8 @@ export function LogAttemptDialog({
               problem={shown.problem}
               initialType={initialType}
               attempt={shown.attempt}
+              boardFollowUp={boardFollowUp}
+              onLogged={onLogged}
               onDone={onClose}
             />
           </>

@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input"
 import type { ProblemListFilters } from "@/lib/query-keys"
 import { cn } from "@/lib/utils"
 import { DATE_FIELD_LABELS, DATE_PRESETS, matchingPreset } from "./date-presets"
-import { FilterPopover } from "./filter-popover"
+import { FilterPopover } from "@/components/common/filter-popover"
 
 const FIELD_OPTIONS: SegmentOption<ProblemDateField>[] = PROBLEM_DATE_FIELDS.map((f) => ({
   value: f,

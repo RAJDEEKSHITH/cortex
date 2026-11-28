@@ -14,7 +14,7 @@ import {
 import { OutcomeBadge } from "@/components/common/outcome-badge"
 import { PlatformBadge } from "@/components/common/platform-badge"
 import { RevisionStatusBadge } from "@/components/common/revision-status-badge"
-import type { CheckOption } from "./check-list"
+import type { CheckOption } from "@/components/common/check-list"
 
 export const NOT_ON_BOARD_LABEL = "Not on board"
 

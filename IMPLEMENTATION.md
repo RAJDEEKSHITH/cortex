@@ -653,6 +653,8 @@ Fields: Type (Solve if unsolved; otherwise Revision / Re-solve), Outcome (hidden
 - Keyboard: `j/k` within column, `h/l` across columns, `shift+h` / `shift+l` move selected card to
   previous/next column, `Enter` open, `x` remove from board (with undo toast).
 - Empty column states with hints ("Right-click any problem → Add to revision").
+- Board filters live in the URL (`?platform=&pattern=`, pattern = category ids). The session URL
+  carries the same filters plus `start=<problemId>` for "Start session with this".
 
 ### 9.10 Revision session (`/revision/session`)
 Focus mode (sidebar hidden, centered card). Queue = To Revise then Revising (respecting board filters).
@@ -660,6 +662,9 @@ For each problem: title, platform, difficulty, patterns, link (`o`). Hidden sect
 Solutions, Notes — **Space** reveals next section, `shift+space` reveals all. Bottom actions:
 **Log revision** (`1`), **Log re-solve** (`2` → opens attempt dialog with outcome), then move:
 `←` To Revise, `↓` Revising, `→` Confident. `Esc` exits. Progress "3 / 12". End screen with summary.
+The queue is a snapshot taken when the session loads (moves never reshuffle it); `start` goes first
+from any column. Log revision (`1`) logs a revision dated today directly (once per problem); the
+re-solve dialog skips the board follow-up toast (the session's own moves replace it).
 
 ### 9.11 Contests (`/contests`, `/contests/:id`)
 - List page: rating line chart (platform tabs; points = contests with rating_after; tooltip with name,
@@ -673,7 +678,8 @@ Solutions, Notes — **Space** reveals next section, `shift+space` reveals all. 
 Input at top ("Add a todo…", Enter adds). Tabs Active / Done. Rows: drag handle, checkbox, text
 (inline edit on double-click or `e`), optional linked problem chip (link via `mod+l` search popover),
 delete. dnd-kit reorder (optimistic). Keyboard: `j/k` select, `x` toggle done, `e` edit, `Backspace`/`Delete`
-delete (with undo toast).
+delete (with undo toast). Tab in the URL (`?tab=done`). Undo of a delete re-creates the todo
+(new id) and puts it back between its old neighbors (or marks it done again).
 
 ### 9.13 Dashboard (`/`)
 Top: greeting + date, **window selector** pills (Today / 7d / 30d / 90d / 1y / All; keys `1`–`6`,

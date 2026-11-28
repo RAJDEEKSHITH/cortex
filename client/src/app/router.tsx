@@ -1,12 +1,12 @@
 import { createBrowserRouter, type RouteObject } from "react-router-dom"
 import { ProblemDetailSkeleton } from "@/features/problems/detail/problem-detail-skeleton"
+import { SessionSkeleton } from "@/features/revision/session/session-skeleton"
 import { ContestDetailPage } from "@/pages/contest-detail"
 import { ContestsPage } from "@/pages/contests"
 import { DashboardPage } from "@/pages/dashboard"
 import { NotFoundPage } from "@/pages/not-found"
 import { ProblemsPage } from "@/pages/problems"
 import { RevisionPage } from "@/pages/revision"
-import { RevisionSessionPage } from "@/pages/revision-session"
 import { SettingsPage } from "@/pages/settings"
 import { ShortcutsPage } from "@/pages/shortcuts"
 import { TodosPage } from "@/pages/todos"
@@ -60,7 +60,14 @@ export const router = createBrowserRouter([
   },
   {
     path: "/revision/session",
-    Component: RevisionSessionPage,
+    // Lazy for the same reason as the problem page (markdown stack for the revealed sections).
+    lazy: () =>
+      import("@/pages/revision-session").then((m) => ({ Component: m.RevisionSessionPage })),
+    HydrateFallback: () => (
+      <div className="mx-auto max-w-4xl px-6 py-22">
+        <SessionSkeleton />
+      </div>
+    ),
     ErrorBoundary: () => <RouteError fullScreen />,
   },
   ...devRoutes,

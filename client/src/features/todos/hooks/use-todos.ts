@@ -93,3 +93,30 @@ export function useMoveTodo() {
     meta: { errorTitle: "Couldn't reorder todos" },
   })
 }
+
+export interface TodoRestore {
+  todo: Todo
+  /** Its neighbors in the active list when it was deleted. */
+  beforeId: number | null
+  afterId: number | null
+}
+
+/**
+ * Undo for a delete: re-creates the todo (new id) and puts it back where it was — done again,
+ * or between its old neighbors. A neighbor that is gone since (409) leaves it at the top.
+ */
+export function useRestoreTodo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ todo, beforeId, afterId }: TodoRestore) => {
+      const created = await api.post<Todo>("/todos", { text: todo.text, problemId: todo.problemId })
+      if (todo.done) return api.patch<Todo>(`/todos/${created.id}`, { done: true })
+      if (beforeId === null && afterId === null) return created
+      return api
+        .post<Todo>("/todos/move", { id: created.id, beforeId, afterId })
+        .catch(() => created)
+    },
+    onSettled: () => invalidateAfter(queryClient, "todo"),
+    meta: { errorTitle: "Couldn't restore todo" },
+  })
+}
