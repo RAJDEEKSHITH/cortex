@@ -152,18 +152,26 @@ export function Heatmap({ days, mode, today, onSelectDay }: HeatmapProps) {
   )
 }
 
+const RING_STROKE = 1.5
+
+/**
+ * Drawn inside the cell (the stroke is centred on the path, so inset by half of it): today is
+ * always in the last column and often the bottom row, where an outer ring was clipped by the
+ * SVG edge and looked like it spilled out of the grid.
+ */
 function TodayRing({ cell }: { cell: HeatCell | undefined }) {
   if (!cell) return null
+  const inset = RING_STROKE / 2
   return (
     <rect
       aria-hidden
-      x={LEFT_GUTTER + cell.col * PITCH - 1}
-      y={TOP_GUTTER + cell.row * PITCH - 1}
-      width={CELL + 2}
-      height={CELL + 2}
-      rx={3}
+      x={LEFT_GUTTER + cell.col * PITCH + inset}
+      y={TOP_GUTTER + cell.row * PITCH + inset}
+      width={CELL - RING_STROKE}
+      height={CELL - RING_STROKE}
+      rx={2}
       className="pointer-events-none fill-none stroke-highlight"
-      strokeWidth={1.5}
+      strokeWidth={RING_STROKE}
     />
   )
 }
