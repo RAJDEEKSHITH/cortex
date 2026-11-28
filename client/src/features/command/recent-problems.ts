@@ -33,3 +33,8 @@ export function forgetRecentProblem(id: number) {
   const list = readRecentProblems()
   if (list.some((p) => p.id === id)) writeRecentProblems(list.filter((p) => p.id !== id))
 }
+
+/** After an import the stored ids may belong to different problems. */
+export function clearRecentProblems() {
+  writeRecentProblems([])
+}

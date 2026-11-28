@@ -10,7 +10,9 @@ import { todoRowSchema } from "./todo"
 export const BACKUP_SCHEMA_VERSION = 1
 
 export const backupSchema = z.object({
-  schemaVersion: z.literal(BACKUP_SCHEMA_VERSION),
+  schemaVersion: z.literal(BACKUP_SCHEMA_VERSION, {
+    error: `Not a Cortex backup (or from an unsupported version — expected schemaVersion ${BACKUP_SCHEMA_VERSION})`,
+  }),
   exportedAt: timestampSchema,
   problems: z.array(problemSchema),
   problemPatterns: z.array(z.object({ problemId: idSchema, patternId: patternIdSchema })),
@@ -33,3 +35,17 @@ export const markdownExportResponseSchema = z.object({
   files: z.number().int(),
 })
 export type MarkdownExportResponse = z.infer<typeof markdownExportResponseSchema>
+
+/** `GET /api/backups` — the SQLite backup folder and its files, newest first. */
+export const backupFileSchema = z.object({
+  name: z.string(),
+  sizeBytes: z.number().int(),
+  modifiedAt: timestampSchema,
+})
+export type BackupFile = z.infer<typeof backupFileSchema>
+
+export const backupListSchema = z.object({
+  dir: z.string(),
+  files: z.array(backupFileSchema),
+})
+export type BackupList = z.infer<typeof backupListSchema>

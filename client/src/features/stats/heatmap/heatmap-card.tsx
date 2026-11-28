@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Flame, Plus } from "lucide-react"
+import { Flame } from "lucide-react"
 import {
   HEATMAP_MODE_LABELS,
   HEATMAP_MODES,
@@ -10,9 +10,7 @@ import {
 } from "@cortex/shared"
 import { ErrorState } from "@/components/common/error-state"
 import { SegmentedControl } from "@/components/common/segmented-control"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useOpenQuickAdd } from "@/features/problems/quick-add/quick-add-context"
 import { useHeatmap, useStatsSummary } from "@/features/stats/hooks/use-stats"
 import { errorMessage } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -32,7 +30,6 @@ export function HeatmapCard() {
   // Streaks aren't windowed; this is the same query the sidebar badges use (already cached).
   const summary = useStatsSummary({})
   const navigate = useNavigate()
-  const openQuickAdd = useOpenQuickAdd()
   const today = todayLocal()
 
   const scroller = useRef<HTMLDivElement>(null)
@@ -105,18 +102,8 @@ export function HeatmapCard() {
                   {spanText}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-3">
+                <span>
                   No {mode === "all" ? "activity" : "solves"} {spanText}
-                  {year === null && (
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      onClick={() => openQuickAdd()}
-                      className="gap-1"
-                    >
-                      <Plus /> Log a problem
-                    </Button>
-                  )}
                 </span>
               )}
               {summary.data && (

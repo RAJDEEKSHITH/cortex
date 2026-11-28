@@ -1,8 +1,10 @@
 import { addDays, BOARD_COLUMNS, isSuccessOutcome, parseDateStr, todayLocal } from "@cortex/shared"
 import { count, eq } from "drizzle-orm"
 import { env } from "../env"
+import { isMainModule } from "../lib/is-main"
 import { logger } from "../lib/logger"
 import { recomputeProblemDerived } from "../services/problems"
+import { clearAllData } from "../services/backup-json"
 import { rebuildSearchIndex } from "../services/search"
 import { openDb, type Tx } from "./client"
 import { runMigrations } from "./migrate"
@@ -83,17 +85,6 @@ function addFillerRevisions(list: SeedProblem[]): void {
     const pick = candidates[Math.floor(random() * candidates.length)]
     if (pick) pick.attempts.push(rev(ago))
   }
-}
-
-function clearAll(tx: Tx): void {
-  tx.delete(todos).run()
-  tx.delete(attemptMistakes).run()
-  tx.delete(attempts).run()
-  tx.delete(solutions).run()
-  tx.delete(problemTags).run()
-  tx.delete(problemPatterns).run()
-  tx.delete(problems).run()
-  tx.delete(contests).run()
 }
 
 /** Days ago the problem was logged: its first attempt, contest day, or `loggedAgo`. */
@@ -214,6 +205,51 @@ function insertTodos(tx: Tx, list: SeedProblem[], ids: Map<SeedProblem, number>)
   })
 }
 
+/** The sample data, into empty tables (`pnpm db:seed`, and tests that want a realistic DB). */
+export function insertSeedData(tx: Tx): { problems: number; attempts: number } {
+  // Copies: the filler revisions are pushed onto these attempt lists.
+  const all = [...SEED_PRACTICE_CORE, ...SEED_PRACTICE_ADVANCED, ...SEED_CONTEST_PROBLEMS].map(
+    (p) => ({ ...p, attempts: [...p.attempts] })
+  )
+  all.forEach(assertAttemptOrder)
+  addFillerRevisions(all)
+
+  const contestIds = new Map<string, number>()
+  for (const c of SEED_CONTESTS) {
+    const createdAt = isoAt(c.ago, 23)
+    const row = tx
+      .insert(contests)
+      .values({
+        platform: c.platform,
+        name: c.name,
+        url: c.url,
+        date: dateAgo(c.ago),
+        isRated: true,
+        rank: c.rank,
+        ratingBefore: c.ratingBefore,
+        ratingAfter: c.ratingAfter,
+        problemsTotal: c.problemsTotal,
+        notesMd: c.notes,
+        createdAt,
+        updatedAt: createdAt,
+      })
+      .returning({ id: contests.id })
+      .get()
+    contestIds.set(c.key, row.id)
+  }
+
+  // Insert in the order the problems were logged so ids follow time.
+  const byCreation = [...all].sort((a, b) => createdAgoOf(b) - createdAgoOf(a))
+  const ids = new Map<SeedProblem, number>()
+  for (const p of byCreation) ids.set(p, insertProblem(tx, p, contestIds))
+
+  placeOnBoard(tx, all, ids)
+  insertTodos(tx, all, ids)
+  rebuildSearchIndex(tx)
+
+  return { problems: all.length, attempts: all.reduce((n, p) => n + p.attempts.length, 0) }
+}
+
 function main(): void {
   const force = process.argv.includes("--force")
   const { sqlite, db } = openDb(env.dbPath)
@@ -229,53 +265,17 @@ function main(): void {
     process.exit(1)
   }
 
-  const all = [...SEED_PRACTICE_CORE, ...SEED_PRACTICE_ADVANCED, ...SEED_CONTEST_PROBLEMS]
-  all.forEach(assertAttemptOrder)
-  addFillerRevisions(all)
-
-  db.transaction((tx) => {
-    if (force) clearAll(tx)
-
-    const contestIds = new Map<string, number>()
-    for (const c of SEED_CONTESTS) {
-      const createdAt = isoAt(c.ago, 23)
-      const row = tx
-        .insert(contests)
-        .values({
-          platform: c.platform,
-          name: c.name,
-          url: c.url,
-          date: dateAgo(c.ago),
-          isRated: true,
-          rank: c.rank,
-          ratingBefore: c.ratingBefore,
-          ratingAfter: c.ratingAfter,
-          problemsTotal: c.problemsTotal,
-          notesMd: c.notes,
-          createdAt,
-          updatedAt: createdAt,
-        })
-        .returning({ id: contests.id })
-        .get()
-      contestIds.set(c.key, row.id)
-    }
-
-    // Insert in the order the problems were logged so ids follow time.
-    const byCreation = [...all].sort((a, b) => createdAgoOf(b) - createdAgoOf(a))
-    const ids = new Map<SeedProblem, number>()
-    for (const p of byCreation) ids.set(p, insertProblem(tx, p, contestIds))
-
-    placeOnBoard(tx, all, ids)
-    insertTodos(tx, all, ids)
-    rebuildSearchIndex(tx)
+  const seeded = db.transaction((tx) => {
+    if (force) clearAllData(tx)
+    return insertSeedData(tx)
   })
 
-  const attemptCount = all.reduce((n, p) => n + p.attempts.length, 0)
   logger.info(
-    `Seeded ${all.length} problems, ${attemptCount} attempts, ${SEED_CONTESTS.length} contests, ` +
-      `${SEED_TODOS.length} todos into ${env.dbPath}`
+    `Seeded ${seeded.problems} problems, ${seeded.attempts} attempts, ${SEED_CONTESTS.length} ` +
+      `contests, ${SEED_TODOS.length} todos into ${env.dbPath}`
   )
   sqlite.close()
 }
 
-main()
+// Only when run as a script — tests import insertSeedData without touching the real database.
+if (isMainModule(import.meta.url)) main()

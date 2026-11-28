@@ -540,8 +540,14 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 - `POST /api/export/markdown` → writes `server/exports/cortex-md-YYYYMMDD-HHmm/<platform>/<id>-<slug>.md`
   (frontmatter: title, url, platform, difficulty, rating, patterns, tags, firstSolvedOn, revisionStatus;
   then key insight, notes, each solution with complexities, attempt history table). → `{ path, files }`.
-- On server start: `db.backup()` to `server/data/backups/cortex-YYYY-MM-DD.db` if today's doesn't exist;
-  keep the newest 14.
+- On server start (before migrations): `db.backup()` to `server/data/backups/cortex-YYYY-MM-DD.db` if today's doesn't exist;
+  keep the newest 14. The backups folder is `backups/` next to the DB file (so `CORTEX_DB_PATH` keeps its own).
+- Import's automatic backup: `cortex-pre-import-YYYYMMDD-HHmmss[-n].db` (never overwrites; newest 14 kept).
+  Import keeps ids/timestamps/derived fields as in the dump, rebuilds the search index; a broken reference or
+  duplicate → 400 `BAD_REQUEST` and nothing changes. Import route accepts bodies up to 200 MB.
+- `GET /api/backups` → `{ dir, files: { name, sizeBytes, modifiedAt }[] }` (daily + pre-import files, newest first) — Settings' backups list.
+- Markdown export: a second export in the same minute gets a `-2` suffix; frontmatter strings are JSON-quoted
+  (valid YAML), platform and patterns use display names, unknown ids print raw.
 
 ---
 
@@ -735,8 +741,8 @@ Toggle theme, Export backup), **Recent** (last 5 opened problems, localStorage).
   written when a problem page shows (id, title, platform, difficulty), removed when the problem is deleted.
 
 ### 9.16 Settings (`/settings`)
-Theme (Light / Dark / System). Data: **Download JSON backup**, **Import JSON backup** (file input →
-confirm dialog explaining it replaces everything), **Export Markdown** (shows output folder path),
+Theme (Light / Dark / System). Data: **Download JSON backup** (fetched, then saved as a file — errors become toasts; the palette's "Export backup" does the same), **Import JSON backup** (file input →
+file checked in the browser with `backupSchema` first, then a confirm dialog with the file's counts explaining it replaces everything; success invalidates every query and clears Recent problems), **Export Markdown** (shows output folder path),
 backups info (location + list of recent backup files with dates). About: version, DB path.
 
 ### 9.17 Client data layer

@@ -17,6 +17,7 @@ export type HeatmapFilters = Partial<HeatmapQuery>
 // Each resource has an `all` prefix; invalidating it covers every list/detail below it.
 export const qk = {
   health: ["health"] as const,
+  backups: ["backups"] as const,
 
   problems: {
     all: ["problems"] as const,

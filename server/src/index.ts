@@ -1,12 +1,16 @@
-import { APP_NAME } from "@cortex/shared"
+import { APP_NAME, todayLocal } from "@cortex/shared"
 import { createApp } from "./app"
 import { openDb } from "./db/client"
 import { runMigrations } from "./db/migrate"
 import { env } from "./env"
 import { logger } from "./lib/logger"
+import { ensureDailyBackup } from "./services/backups"
 import { ensureSearchIndex } from "./services/search"
 
 const { db } = openDb(env.dbPath)
+// Before migrating, so a migration that goes wrong can be rolled back from today's copy.
+// Never disable this (CLAUDE.md §6).
+await ensureDailyBackup(db, env.backupsDir, todayLocal())
 runMigrations(db)
 ensureSearchIndex(db)
 

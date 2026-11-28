@@ -4,7 +4,8 @@ import Database from "better-sqlite3"
 import { drizzle, type BetterSQLite3Database } from "drizzle-orm/better-sqlite3"
 import * as schema from "./schema"
 
-export type Db = BetterSQLite3Database<typeof schema>
+/** `$client` = the better-sqlite3 handle (backups use its online backup API). */
+export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database }
 
 export interface DbHandle {
   sqlite: Database.Database

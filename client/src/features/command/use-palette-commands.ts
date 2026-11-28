@@ -13,7 +13,9 @@ import { toast } from "sonner"
 import { MAIN_NAV, SETTINGS_NAV } from "@/app/layout/nav-items"
 import { useOpenQuickAdd } from "@/features/problems/quick-add/quick-add-context"
 import type { ShortcutId } from "@/features/shortcuts/registry"
+import { downloadJsonBackup } from "@/features/settings/hooks/use-backup"
 import { FOCUS_TODO_INPUT } from "@/features/todos/focus-request"
+import { errorMessage } from "@/lib/api"
 import { useTheme } from "@/lib/use-theme"
 
 export interface PaletteCommand {
@@ -91,7 +93,12 @@ export function usePaletteCommands({ onNewContest }: { onNewContest: () => void 
       label: "Export backup",
       icon: DatabaseBackup,
       keywords: ["download", "json", "data", "save"],
-      run: () => toast("JSON backup export arrives in step 8.3"),
+      run: () =>
+        void downloadJsonBackup().then(
+          (fileName) => toast.success(`Saved ${fileName}`),
+          (error: unknown) =>
+            toast.error("Couldn't export the backup", { description: errorMessage(error) })
+        ),
     },
   ]
 
