@@ -3,6 +3,7 @@ import { asc, count, eq } from "drizzle-orm"
 import type { Db, DbExecutor } from "../db/client"
 import { problems, solutions } from "../db/schema"
 import { badRequest, found } from "../lib/errors"
+import { syncProblemSearch } from "./search"
 
 function assertProblem(db: DbExecutor, problemId: number): void {
   found(
@@ -43,18 +44,22 @@ export function createSolution(db: Db, problemId: number, data: SolutionCreateDa
       .from(solutions)
       .where(eq(solutions.problemId, problemId))
       .get() ?? { n: 0 }
-    return tx
+    const solution = tx
       .insert(solutions)
       .values({ ...data, problemId, position: n })
       .returning()
       .get()
+    syncProblemSearch(tx, problemId)
+    return solution
   })
 }
 
 export function patchSolution(db: Db, id: number, data: SolutionPatchData): Solution {
   return db.transaction((tx) => {
-    getSolutionRow(tx, id)
-    return tx.update(solutions).set(data).where(eq(solutions.id, id)).returning().get()
+    const { problemId } = getSolutionRow(tx, id)
+    const solution = tx.update(solutions).set(data).where(eq(solutions.id, id)).returning().get()
+    syncProblemSearch(tx, problemId)
+    return solution
   })
 }
 
@@ -66,6 +71,7 @@ export function deleteSolution(db: Db, id: number): void {
       tx,
       listSolutions(tx, problemId).map((s) => s.id)
     )
+    syncProblemSearch(tx, problemId)
   })
 }
 

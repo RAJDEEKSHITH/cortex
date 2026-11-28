@@ -385,7 +385,9 @@ Index: `(problem_id, date)`, `date`, `type`.
 ### FTS (Phase 8)
 `problems_fts` FTS5 virtual table over `title, key_insight, notes_md, solutions_text` (solutions
 concatenated), kept in sync by the service layer after writes (simpler than triggers across tables),
-plus a rebuild function run on startup if counts mismatch.
+plus a rebuild function run on startup if counts mismatch. Created by the custom migration
+`0001_problems_fts.sql` (rowid = `problems.id`, `unicode61 remove_diacritics 2` tokenizer);
+`solutions_text` = each solution's title + body in display order.
 
 ---
 
@@ -525,6 +527,11 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 
 ### Search (Phase 8)
 - `GET /api/search?q=&limit=` → `{ id, title, platform, difficultyLabel, rating, snippet }[]` via FTS5 (prefix matching, BM25 rank).
+  Every word must match (each as a quoted prefix, so FTS syntax typed by the user is plain text);
+  BM25 weights title 10, key insight 5, notes 1, solutions 1. `snippet` = the best excerpt from key
+  insight → notes → solutions (markdown flattened to one line, hits wrapped in the shared
+  `SNIPPET_MARK_START` / `SNIPPET_MARK_END` control characters), `""` when only the title matched.
+- Problems list `q`: from `FTS_MIN_QUERY_LENGTH` (2) chars = FTS match **or** title substring; shorter = title substring only.
 
 ### Backup / export (Phase 8)
 - `GET /api/export/json` → full dump `{ schemaVersion, exportedAt, problems, problemPatterns, problemTags, solutions, attempts, attemptMistakes, contests, todos }`, as a download `cortex-backup-YYYY-MM-DD.json`.

@@ -10,7 +10,7 @@ interface SearchInputProps {
   onChange: (value: string) => void
 }
 
-/** Title search, debounced into the URL; `/` focuses it, Escape clears and leaves it. */
+/** Search (title, key insight, notes, solutions — full text on the server), debounced into the URL; `/` focuses it, Escape clears and leaves it. */
 export function SearchInput({ value, onChange }: SearchInputProps) {
   const ref = useRef<HTMLInputElement>(null)
   const [text, setText] = useState(value)
@@ -37,7 +37,7 @@ export function SearchInput({ value, onChange }: SearchInputProps) {
         ref={ref}
         type="search"
         aria-label="Search problems"
-        placeholder="Search titles…"
+        placeholder="Search titles, notes, solutions…"
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {

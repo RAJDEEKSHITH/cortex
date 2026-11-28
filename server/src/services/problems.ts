@@ -1,6 +1,7 @@
 import {
   type CheckUrlResponse,
   ERROR_CODES,
+  FTS_MIN_QUERY_LENGTH,
   type Outcome,
   type PatternId,
   type ProblemCreateData,
@@ -33,6 +34,7 @@ import { AppError, badRequest, found, notFound } from "../lib/errors"
 import { insertAttempt, listProblemAttempts } from "./attempts"
 import { containsPattern, hasAnyPattern, PROBLEM_ID } from "./filters"
 import { columnEndPosition } from "./revision"
+import { ftsProblemIds, syncProblemSearch, toMatchQuery } from "./search"
 import { listSolutions } from "./solutions"
 
 /**
@@ -150,9 +152,20 @@ export function selectProblemListItems(
 
 const createdOn = sql`date(${problems.createdAt}, 'localtime')`
 
+/**
+ * Search box: full-text (title, key insight, notes, solutions) from FTS_MIN_QUERY_LENGTH chars,
+ * title-only before that. The title substring match is kept alongside FTS so mid-word text
+ * ("sum" in "TwoSum") still finds what it found before.
+ */
+function textFilter(text: string): SQL | undefined {
+  const title = sql`${problems.title} like ${containsPattern(text)} escape '\\'`
+  const match = text.length >= FTS_MIN_QUERY_LENGTH ? toMatchQuery(text) : null
+  return match === null ? title : or(title, sql`${PROBLEM_ID} in (${ftsProblemIds(match)})`)
+}
+
 function listFilters(q: ProblemListQuery): SQL | undefined {
   const c: (SQL | undefined)[] = []
-  if (q.q) c.push(sql`${problems.title} like ${containsPattern(q.q)} escape '\\'`)
+  if (q.q) c.push(textFilter(q.q))
   if (q.platform) c.push(inArray(problems.platform, q.platform))
   if (q.difficulty) c.push(inArray(problems.difficultyLabel, q.difficulty))
   if (q.ratingMin !== undefined) c.push(gte(problems.rating, q.ratingMin))
@@ -305,6 +318,7 @@ export function createProblem(db: Db, input: ProblemCreateData): ProblemDetail {
     replaceTags(tx, id, tags)
     if (initialAttempt) insertAttempt(tx, id, initialAttempt)
     recomputeProblemDerived(tx, id)
+    syncProblemSearch(tx, id)
     return getProblemDetail(tx, id)
   })
 }
@@ -336,13 +350,17 @@ export function patchProblem(db: Db, id: number, input: ProblemPatchData): Probl
     if (tags !== undefined) replaceTags(tx, id, tags)
     // A changed contest result may contradict the attempt log (e.g. "pending" but solved).
     recomputeProblemDerived(tx, id)
+    syncProblemSearch(tx, id)
     return getProblemDetail(tx, id)
   })
 }
 
 export function deleteProblem(db: Db, id: number): void {
-  const result = db.delete(problems).where(eq(problems.id, id)).run()
-  if (result.changes === 0) throw notFound(`Problem ${id} not found`)
+  db.transaction((tx) => {
+    const result = tx.delete(problems).where(eq(problems.id, id)).run()
+    if (result.changes === 0) throw notFound(`Problem ${id} not found`)
+    syncProblemSearch(tx, id)
+  })
 }
 
 // ── Small endpoints ─────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@ import { count, eq } from "drizzle-orm"
 import { env } from "../env"
 import { logger } from "../lib/logger"
 import { recomputeProblemDerived } from "../services/problems"
+import { rebuildSearchIndex } from "../services/search"
 import { openDb, type Tx } from "./client"
 import { runMigrations } from "./migrate"
 import {
@@ -266,6 +267,7 @@ function main(): void {
 
     placeOnBoard(tx, all, ids)
     insertTodos(tx, all, ids)
+    rebuildSearchIndex(tx)
   })
 
   const attemptCount = all.reduce((n, p) => n + p.attempts.length, 0)

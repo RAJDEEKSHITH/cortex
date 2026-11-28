@@ -4,9 +4,11 @@ import { openDb } from "./db/client"
 import { runMigrations } from "./db/migrate"
 import { env } from "./env"
 import { logger } from "./lib/logger"
+import { ensureSearchIndex } from "./services/search"
 
 const { db } = openDb(env.dbPath)
 runMigrations(db)
+ensureSearchIndex(db)
 
 const app = createApp({ db, logRequests: env.isDev })
 
