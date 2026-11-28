@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import type { Attempt, ProblemDetail } from "@cortex/shared"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
+import { rememberRecentProblem } from "@/features/command/recent-problems"
 import { HistoryPanel } from "@/features/attempts/history-panel"
 import { LogAttemptDialog } from "@/features/attempts/log-attempt-dialog"
 import { SolutionsPanel } from "@/features/solutions/solutions-panel"
@@ -43,6 +44,11 @@ export function ProblemDetailView({ problem }: { problem: ProblemDetail }) {
   const [solutionDirty, setSolutionDirty] = useState(false)
   const [editingDetails, setEditingDetails] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  const { id, title, platform, difficultyLabel, rating } = problem
+  useEffect(() => {
+    rememberRecentProblem({ id, title, platform, difficultyLabel, rating })
+  }, [id, title, platform, difficultyLabel, rating])
 
   function setTab(next: ProblemTab) {
     setTabState(next)

@@ -3,6 +3,7 @@
 export const PREF_KEYS = {
   sidebarOpen: "cortex-sidebar-open",
   dashboardWindow: "cortex-dashboard-window",
+  recentProblems: "cortex-recent-problems",
 } as const
 
 export function readPref(key: string): string | null {

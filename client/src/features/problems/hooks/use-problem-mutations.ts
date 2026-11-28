@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { ProblemCreateInput, ProblemDetail, ProblemPatchInput } from "@cortex/shared"
+import { forgetRecentProblem } from "@/features/command/recent-problems"
 import { api } from "@/lib/api"
 import { invalidateAfter } from "@/lib/invalidate"
 import { applyOptimistic, restoreSnapshot } from "@/lib/optimistic"
@@ -39,6 +40,7 @@ export function useDeleteProblem() {
     mutationFn: (id: number) => api.delete(`/problems/${id}`),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: qk.problems.detail(id) })
+      forgetRecentProblem(id)
       return invalidateAfter(queryClient, "problem")
     },
     meta: { errorTitle: "Couldn't delete problem" },

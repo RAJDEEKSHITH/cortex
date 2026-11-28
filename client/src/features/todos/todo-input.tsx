@@ -1,8 +1,10 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Plus } from "lucide-react"
+import { useLocation } from "react-router-dom"
 import { useShortcut } from "@/features/shortcuts/shortcut-context"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
 import { Kbd } from "@/components/common/kbd"
+import { wantsTodoInputFocus } from "./focus-request"
 import { useCreateTodo } from "./hooks/use-todos"
 
 /** "Add a todo…" — Enter adds it to the top of the active list and keeps focus for the next. */
@@ -12,6 +14,12 @@ export function TodoInput({ onAdded }: { onAdded?: () => void }) {
   const create = useCreateTodo()
 
   useShortcut("global.focus-search", () => ref.current?.focus())
+
+  const location = useLocation()
+  const focusOnArrival = wantsTodoInputFocus(location.state)
+  useEffect(() => {
+    if (focusOnArrival) ref.current?.focus()
+  }, [focusOnArrival, location.key])
 
   function add() {
     const value = text.trim()

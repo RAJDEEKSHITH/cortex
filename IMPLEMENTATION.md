@@ -727,6 +727,12 @@ Problem page, Editor, Revision board, Revision session, Todos, Dashboard, Dialog
 cmdk dialog. Groups: **Problems** (server search, debounced 150ms, shows platform + difficulty),
 **Navigate** (all pages), **Actions** (New problem, New contest, Add todo, Start revision session,
 Toggle theme, Export backup), **Recent** (last 5 opened problems, localStorage). Shows shortcut hints.
+- Empty query: Recent, Actions, Navigate. Typing: Problems (hits show the matched snippet with the words
+  highlighted), then Actions and Navigate filtered by word prefix of label/keywords. Selection resets to
+  the first row whenever the rows change. `mod+k` toggles it (cmdk vim bindings off so it isn't swallowed).
+- Actions that open a dialog or focus an input (New problem, New contest, Add todo) run after the palette
+  has closed; Add todo opens /todos with "Add a todo…" focused. Recent = `localStorage["cortex-recent-problems"]`,
+  written when a problem page shows (id, title, platform, difficulty), removed when the problem is deleted.
 
 ### 9.16 Settings (`/settings`)
 Theme (Light / Dark / System). Data: **Download JSON backup**, **Import JSON backup** (file input →
@@ -737,9 +743,9 @@ backups info (location + list of recent backup files with dates). About: version
 - `lib/api.ts`: `api.get/post/patch/put/delete<T>(path, body?)` → typed JSON; throws `ApiError { status, code, message, details }`
   parsed from the error shape; handles 204.
 - `lib/query-keys.ts`: `qk.problems.list(filters)`, `qk.problems.detail(id)`, `qk.revision.board(f)`,
-  `qk.contests.list()`, `qk.contests.detail(id)`, `qk.todos(status)`, `qk.stats.*`, `qk.tags`, `qk.search(q)`.
+  `qk.contests.list()`, `qk.contests.detail(id)`, `qk.todos(status)`, `qk.stats.*`, `qk.tags`, `qk.search.query(q)`.
 - Invalidation map (helper `invalidateAfter(kind)`): attempt change → problems, problem detail, stats,
-  revision, contests; problem change → problems, detail, revision, stats, tags; contest change → contests,
+  revision, contests; problem change → problems, detail, revision, stats, tags, search; solution change → problems, search; contest change → contests,
   problems, stats; todo change → todos.
 
 ---

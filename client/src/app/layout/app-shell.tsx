@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react"
 import { Outlet } from "react-router-dom"
-import { toast } from "sonner"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { CommandPalette } from "@/features/command/command-palette"
 import { QuickAddDialog } from "@/features/problems/quick-add-dialog"
 import {
   QuickAddContext,
@@ -14,6 +14,7 @@ import { Topbar } from "./topbar"
 
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(() => readBoolPref(PREF_KEYS.sidebarOpen, true))
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [quickAddOpen, setQuickAddOpen] = useState(false)
   const [quickAddPrefill, setQuickAddPrefill] = useState<QuickAddPrefill>({})
 
@@ -22,9 +23,9 @@ export function AppShell() {
     writePref(PREF_KEYS.sidebarOpen, open)
   }, [])
 
-  const openSearch = useCallback(() => {
-    toast("Command palette arrives in step 8.2")
-  }, [])
+  const openSearch = useCallback(() => setPaletteOpen(true), [])
+  // mod+k also closes it (the shortcut is allowInInput, so it fires inside the palette too).
+  const togglePalette = useCallback(() => setPaletteOpen((open) => !open), [])
   const openQuickAdd = useCallback((prefill: QuickAddPrefill = {}) => {
     setQuickAddPrefill(prefill)
     setQuickAddOpen(true)
@@ -46,7 +47,8 @@ export function AppShell() {
           onOpenChange={setQuickAddOpen}
           prefill={quickAddPrefill}
         />
-        <GlobalShortcuts onSearch={openSearch} onNewProblem={openBlankQuickAdd} />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+        <GlobalShortcuts onPalette={togglePalette} onNewProblem={openBlankQuickAdd} />
       </SidebarProvider>
     </QuickAddContext>
   )

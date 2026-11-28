@@ -58,5 +58,8 @@ export const qk = {
     recent: (limit: number) => ["stats", "recent", limit] as const,
   },
 
-  search: (q: string) => ["search", q] as const,
+  search: {
+    all: ["search"] as const,
+    query: (q: string) => ["search", q] as const,
+  },
 }

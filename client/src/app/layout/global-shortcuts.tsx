@@ -14,16 +14,16 @@ function NavShortcut({ item }: { item: NavItem }) {
 }
 
 interface GlobalShortcutsProps {
-  onSearch: () => void
+  onPalette: () => void
   onNewProblem: () => void
 }
 
 /** Global + Navigation shortcuts and the `?` overlay. Must render inside SidebarProvider. */
-export function GlobalShortcuts({ onSearch, onNewProblem }: GlobalShortcutsProps) {
+export function GlobalShortcuts({ onPalette, onNewProblem }: GlobalShortcutsProps) {
   const { toggleSidebar } = useSidebar()
   const [helpOpen, setHelpOpen] = useState(false)
 
-  useShortcut("global.palette", onSearch)
+  useShortcut("global.palette", onPalette)
   useShortcut("global.new-problem", onNewProblem)
   useShortcut("global.toggle-sidebar", toggleSidebar)
   useShortcut("global.help", () => setHelpOpen(true))

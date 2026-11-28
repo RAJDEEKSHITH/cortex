@@ -5,9 +5,19 @@ export type ChangeKind = "problem" | "solution" | "attempt" | "revision" | "cont
 
 // IMPLEMENTATION.md §9.17, kept broad on purpose (localhost is fast, stale views are bugs).
 // Contests and todos embed problem data (list rows, link chips), so problem changes reach them too.
+// Search indexes title, key insight, notes and solutions, so those changes refresh palette results.
+// Search indexes title, key insight, notes and solutions, so those changes refresh palette results.
 const AFFECTED: Record<ChangeKind, readonly QueryKey[]> = {
-  problem: [qk.problems.all, qk.revision.all, qk.stats.all, qk.tags, qk.contests.all, qk.todos.all],
-  solution: [qk.problems.all],
+  problem: [
+    qk.problems.all,
+    qk.revision.all,
+    qk.stats.all,
+    qk.tags,
+    qk.contests.all,
+    qk.todos.all,
+    qk.search.all,
+  ],
+  solution: [qk.problems.all, qk.search.all],
   attempt: [qk.problems.all, qk.stats.all, qk.revision.all, qk.contests.all],
   revision: [qk.problems.all, qk.revision.all, qk.stats.all],
   contest: [qk.contests.all, qk.problems.all, qk.stats.all],
