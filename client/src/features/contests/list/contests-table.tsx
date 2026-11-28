@@ -21,14 +21,14 @@ export function ContestsTable({ contests }: { contests: ContestListItem[] }) {
 
   return (
     <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
         <thead>
           <tr className="border-b">
-            <th className={`${HEAD} w-32`}>Date</th>
+            <th className={`${HEAD} w-28`}>Date</th>
             <th className={HEAD}>Contest</th>
             <th className={`${HEAD} w-20 text-right`}>Rank</th>
-            <th className={`${HEAD} w-32 text-right`}>Rating</th>
-            <th className={`${HEAD} w-40`}>Problems</th>
+            <th className={`${HEAD} w-28 text-right`}>Rating</th>
+            <th className={`${HEAD} w-36`}>Problems</th>
           </tr>
         </thead>
         <tbody>
@@ -50,6 +50,7 @@ export function ContestsTable({ contests }: { contests: ContestListItem[] }) {
                   <PlatformBadge platform={c.platform} />
                   <Link
                     to={`/contests/${c.id}`}
+                    title={c.name}
                     className="truncate font-medium outline-none hover:text-primary focus-visible:underline"
                   >
                     {c.name}

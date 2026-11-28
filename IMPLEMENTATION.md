@@ -668,7 +668,8 @@ re-solve dialog skips the board follow-up toast (the session's own moves replace
 
 ### 9.11 Contests (`/contests`, `/contests/:id`)
 - List page: rating line chart (platform tabs; points = contests with rating_after; tooltip with name,
-  rank, delta), table of contests (date, platform, name, rank, Δ rating colored, solved in contest /
+  rank, delta; tabs only when ≥ 2 platforms, default = platform with the most rated contests, choice in
+  `?platform=`; current / peak rating above the chart; click a point → contest), table of contests (date, platform, name, rank, Δ rating colored, solved in contest /
   upsolved / pending), **Upsolve queue** card listing pending problems. **New contest** dialog.
 - Detail page: header (name, platform, date, link, rated), stat row (rank, rating before → after, Δ,
   solved X / total), problems list with contest result badges and quick actions (mark upsolved via
