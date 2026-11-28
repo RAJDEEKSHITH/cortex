@@ -2,15 +2,20 @@
 
 export const PREF_KEYS = {
   sidebarOpen: "cortex-sidebar-open",
+  dashboardWindow: "cortex-dashboard-window",
 } as const
 
-export function readBoolPref(key: string, fallback: boolean): boolean {
+export function readPref(key: string): string | null {
   try {
-    const raw = localStorage.getItem(key)
-    return raw === null ? fallback : raw === "true"
+    return localStorage.getItem(key)
   } catch {
-    return fallback
+    return null
   }
+}
+
+export function readBoolPref(key: string, fallback: boolean): boolean {
+  const raw = readPref(key)
+  return raw === null ? fallback : raw === "true"
 }
 
 export function writePref(key: string, value: string | boolean) {

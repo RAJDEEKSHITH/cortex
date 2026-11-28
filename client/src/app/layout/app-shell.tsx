@@ -35,7 +35,7 @@ export function AppShell() {
     <QuickAddContext value={openQuickAdd}>
       <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarChange}>
         <AppSidebar />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <Topbar onSearch={openSearch} onNewProblem={openBlankQuickAdd} />
           <main className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-6 lg:px-8 lg:py-8">
             <Outlet />

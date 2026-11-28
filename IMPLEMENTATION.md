@@ -700,13 +700,16 @@ remembered in localStorage) and **source toggle** (All / Practice / Contest).
    today's cell outlined with `--highlight`. Tooltip: "4 activities on Thursday, Nov 27, 2026".
    Legend "Less ▢▢▢▢▢ More". Mode toggle (All activity / Solves). Year selector (Last 12 months + years
    with data). Below: total for span, current streak, longest streak. **Click a day** → `/problems?dateField=activity&from=D&to=D`.
-   Custom SVG component (`features/stats/heatmap.tsx`), accessible (`role="grid"`, aria-labels).
+   Custom SVG component (`features/stats/heatmap/heatmap.tsx`), accessible (`role="grid"`, aria-labels;
+   arrow keys move between days, Enter opens the day). Mode and year are local card state (not in the URL).
 3. **Breakdown row**: (a) Patterns — horizontal bar chart by category, click a bar → expands to that
    category's patterns; (b) Difficulty — label counts (Easy/Medium/Hard) + rating bucket bars.
 4. **Row**: Top mistakes (ranked list with counts, mini bars and "last: 3d ago"; hovering a row shows
    the mistake description) · Weak patterns (struggle rate bars) · Platforms (simple bar list, no pie/donut).
 5. **Row**: Revision board summary (3 counts, button to board), Upsolve pending count, Recent activity list (last 10).
 Every card has skeletons and empty states ("No activity in this window").
+The source toggle lives in the URL (`?source=`, omitted for All); the window in `localStorage["cortex-dashboard-window"]`.
+The heatmap footer streaks are all-source (the heatmap itself is not source-filtered); the stat card streak follows the source.
 
 ### 9.14 Shortcuts page (`/shortcuts`) and `?` overlay
 Search input (filters by description and keys), grouped by scope (Global, Navigation, Problems list,
