@@ -3,10 +3,12 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import {
   ATTEMPT_TYPE_LABELS,
+  ATTEMPT_TYPES,
   attemptCreateInputSchema,
   OUTCOME_LABELS,
   OUTCOMES,
   todayLocal,
+  type Attempt,
   type AttemptType,
   type MistakeId,
   type Outcome,
@@ -21,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useShortcut } from "@/features/shortcuts/shortcut-context"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
 import { showBoardFollowUp } from "./show-board-follow-up"
-import { useCreateAttempt } from "./hooks/use-attempt-mutations"
+import { useCreateAttempt, useUpdateAttempt } from "./hooks/use-attempt-mutations"
 import { MistakePicker } from "./mistake-picker"
 
 export interface LogAttemptTarget {
@@ -36,6 +38,12 @@ const SOLVED_TYPES: SegmentOption<AttemptType>[] = (["revision", "resolve"] as c
   label: ATTEMPT_TYPE_LABELS[t],
 }))
 
+// Editing an existing attempt may change any type; the server re-checks the history rule.
+const ALL_TYPES: SegmentOption<AttemptType>[] = ATTEMPT_TYPES.map((t) => ({
+  value: t,
+  label: ATTEMPT_TYPE_LABELS[t],
+}))
+
 const OUTCOME_OPTIONS: SegmentOption<Outcome>[] = OUTCOMES.map((o) => ({
   value: o,
   label: OUTCOME_LABELS[o],
@@ -44,23 +52,30 @@ const OUTCOME_OPTIONS: SegmentOption<Outcome>[] = OUTCOMES.map((o) => ({
 interface LogAttemptFormProps {
   problem: LogAttemptTarget
   initialType?: AttemptType
+  /** Edit this attempt instead of logging a new one. */
+  attempt?: Attempt
   onDone: () => void
 }
 
 /** §9.8 fields. Solve while unsolved; afterwards Revision (reading) or Re-solve (coding). */
-export function LogAttemptForm({ problem, initialType, onDone }: LogAttemptFormProps) {
+export function LogAttemptForm({ problem, initialType, attempt, onDone }: LogAttemptFormProps) {
   const solved = problem.firstSolvedOn !== null
-  const [type, setType] = useState<AttemptType>(solved ? (initialType ?? "revision") : "solve")
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
-  const [date, setDate] = useState(todayLocal)
-  const [time, setTime] = useState("")
-  const [mistakes, setMistakes] = useState<MistakeId[]>([])
-  const [notes, setNotes] = useState("")
+  const editing = attempt !== undefined
+  const [type, setType] = useState<AttemptType>(
+    attempt?.type ?? (solved ? (initialType ?? "revision") : "solve")
+  )
+  const [outcome, setOutcome] = useState<Outcome | null>(attempt?.outcome ?? null)
+  const [date, setDate] = useState(() => attempt?.date ?? todayLocal())
+  const [time, setTime] = useState(attempt?.timeTakenMin?.toString() ?? "")
+  const [mistakes, setMistakes] = useState<MistakeId[]>(attempt?.mistakes ?? [])
+  const [notes, setNotes] = useState(attempt?.notes ?? "")
   const [error, setError] = useState<string | null>(null)
   const create = useCreateAttempt(problem.id, { toastErrors: false })
+  const update = useUpdateAttempt({ toastErrors: false })
+  const pending = create.isPending || update.isPending
 
   function submit() {
-    if (create.isPending) return
+    if (pending) return
     const parsed = attemptCreateInputSchema.safeParse({
       type,
       outcome: type === "revision" ? null : outcome,
@@ -78,6 +93,19 @@ export function LogAttemptForm({ problem, initialType, onDone }: LogAttemptFormP
       return
     }
     setError(null)
+    if (attempt) {
+      update.mutate(
+        { id: attempt.id, patch: parsed.data },
+        {
+          onSuccess: () => {
+            toast.success("Attempt updated", { description: problem.title })
+            onDone()
+          },
+          onError: (e) => setError(e.message),
+        }
+      )
+      return
+    }
     create.mutate(parsed.data, {
       onSuccess: () => {
         toast.success(`${ATTEMPT_TYPE_LABELS[type]} logged`, { description: problem.title })
@@ -96,11 +124,11 @@ export function LogAttemptForm({ problem, initialType, onDone }: LogAttemptFormP
     <>
       <div className="grid gap-3">
         <FormField label="Type" htmlFor="la-type">
-          {solved ? (
+          {solved || editing ? (
             <SegmentedControl
               id="la-type"
               aria-label="Attempt type"
-              options={SOLVED_TYPES}
+              options={editing ? ALL_TYPES : SOLVED_TYPES}
               value={type}
               onChange={(t) => t && setType(t)}
               numberKeys
@@ -167,9 +195,9 @@ export function LogAttemptForm({ problem, initialType, onDone }: LogAttemptFormP
       </div>
       <DialogFooter>
         <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
-        <Button onClick={submit} disabled={create.isPending} className="gap-2">
-          {create.isPending && <Loader2 className="animate-spin" />}
-          Log attempt
+        <Button onClick={submit} disabled={pending} className="gap-2">
+          {pending && <Loader2 className="animate-spin" />}
+          {editing ? "Save" : "Log attempt"}
           <ShortcutKbd id="dialog.submit" tone="inverse" />
         </Button>
       </DialogFooter>

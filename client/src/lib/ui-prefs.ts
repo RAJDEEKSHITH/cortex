@@ -20,3 +20,25 @@ export function writePref(key: string, value: string | boolean) {
     // Storage unavailable — the preference just won't persist.
   }
 }
+
+// Per-browser-session prefs (sessionStorage): forgotten when the tab closes.
+
+export const SESSION_KEYS = {
+  problemTab: "cortex-problem-tab",
+} as const
+
+export function readSessionPref(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function writeSessionPref(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value)
+  } catch {
+    // Storage unavailable — the preference just won't persist.
+  }
+}

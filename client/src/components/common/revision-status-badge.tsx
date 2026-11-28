@@ -1,4 +1,5 @@
 import { REVISION_STATUS_LABELS, type RevisionStatus } from "@cortex/shared"
+import { REVISION_DOT } from "@/lib/revision-status"
 import { cn } from "@/lib/utils"
 import { Hint } from "./hint"
 
@@ -9,13 +10,6 @@ interface RevisionStatusBadgeProps {
   className?: string
 }
 
-const DOT: Record<RevisionStatus, string> = {
-  none: "bg-muted-foreground/30",
-  to_revise: "bg-medium",
-  revising: "bg-primary",
-  confident: "bg-easy",
-}
-
 const NOT_ON_BOARD = "Not on the revision board"
 
 export function RevisionStatusBadge({
@@ -24,7 +18,9 @@ export function RevisionStatusBadge({
   className,
 }: RevisionStatusBadgeProps) {
   const label = status === "none" ? NOT_ON_BOARD : REVISION_STATUS_LABELS[status]
-  const dot = <span aria-hidden className={cn("size-2 shrink-0 rounded-full", DOT[status])} />
+  const dot = (
+    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", REVISION_DOT[status])} />
+  )
 
   if (dotOnly) {
     return (

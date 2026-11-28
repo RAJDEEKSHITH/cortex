@@ -27,10 +27,12 @@ export function useProblemList(filters: ProblemListFilters) {
   })
 }
 
-export function useProblem(id: number) {
+/** Pass `enabled: false` for an id that can't exist (e.g. a malformed route param). */
+export function useProblem(id: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: qk.problems.detail(id),
     queryFn: () => api.get<ProblemDetail>(`/problems/${id}`),
+    enabled,
   })
 }
 

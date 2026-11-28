@@ -1,9 +1,9 @@
 import { createBrowserRouter, type RouteObject } from "react-router-dom"
+import { ProblemDetailSkeleton } from "@/features/problems/detail/problem-detail-skeleton"
 import { ContestDetailPage } from "@/pages/contest-detail"
 import { ContestsPage } from "@/pages/contests"
 import { DashboardPage } from "@/pages/dashboard"
 import { NotFoundPage } from "@/pages/not-found"
-import { ProblemDetailPage } from "@/pages/problem-detail"
 import { ProblemsPage } from "@/pages/problems"
 import { RevisionPage } from "@/pages/revision"
 import { RevisionSessionPage } from "@/pages/revision-session"
@@ -38,7 +38,15 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: DashboardPage, handle: page("Dashboard") },
           { path: "problems", Component: ProblemsPage, handle: page("Problems") },
-          { path: "problems/:id", Component: ProblemDetailPage, handle: page("Problem") },
+          {
+            path: "problems/:id",
+            // Lazy: the editor/markdown stack (CodeMirror, react-markdown, KaTeX) is only needed here.
+            lazy: () =>
+              import("@/pages/problem-detail").then((m) => ({ Component: m.ProblemDetailPage })),
+            // Shown while that chunk loads on a direct visit / reload.
+            HydrateFallback: ProblemDetailSkeleton,
+            handle: page("Problem"),
+          },
           { path: "revision", Component: RevisionPage, handle: page("Revision") },
           { path: "contests", Component: ContestsPage, handle: page("Contests") },
           { path: "contests/:id", Component: ContestDetailPage, handle: page("Contest") },

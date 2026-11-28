@@ -29,3 +29,10 @@ export function difficultyText(problem: DifficultyFields): string {
   const preferRating = PLATFORM_BY_ID[problem.platform].difficultyKind === "rating"
   return (preferRating ? (rating ?? label) : (label ?? rating)) ?? ""
 }
+
+/** "n log n" → "O(n log n)"; already-wrapped bounds ("O(n)", "Θ(n²)", "amortized O(1)") stay as typed. */
+export function formatComplexity(value: string): string {
+  const trimmed = value.trim()
+  if (trimmed === "") return ""
+  return /[OΘΩoθω]\(/.test(trimmed) ? trimmed : `O(${trimmed})`
+}

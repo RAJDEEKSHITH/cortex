@@ -218,39 +218,110 @@
   transition: none !important;
 }
 
-/* Rendered markdown typography — fleshed out in step 4.2. */
+/* Rendered markdown typography (§9.7) — the one definition, no typography plugin. */
 @layer components {
   .markdown {
     @apply text-sm leading-relaxed text-foreground;
+    overflow-wrap: anywhere;
   }
   .markdown > * + * {
     @apply mt-3;
   }
+  .markdown :is(h1, h2, h3, h4) {
+    @apply scroll-mt-20 font-semibold tracking-tight;
+  }
+  .markdown > :is(h1, h2, h3, h4):not(:first-child) {
+    @apply mt-6;
+  }
   .markdown h1 {
-    @apply text-xl font-semibold;
+    @apply text-xl;
   }
   .markdown h2 {
-    @apply text-base font-semibold;
+    @apply border-b pb-1 text-base;
   }
   .markdown h3 {
-    @apply text-sm font-semibold;
+    @apply text-sm;
+  }
+  .markdown h4 {
+    @apply text-sm text-muted-foreground;
+  }
+  .markdown strong {
+    @apply font-semibold;
+  }
+  .markdown :is(ul, ol) {
+    @apply pl-5;
   }
   .markdown ul {
-    @apply list-disc pl-5;
+    @apply list-disc;
   }
   .markdown ol {
-    @apply list-decimal pl-5;
+    @apply list-decimal;
+  }
+  .markdown li + li,
+  .markdown li > :is(ul, ol) {
+    @apply mt-1;
+  }
+  .markdown li::marker {
+    @apply text-muted-foreground;
+  }
+  /* GFM task lists */
+  .markdown li:has(> input[type="checkbox"]) {
+    @apply -ml-5 list-none;
+  }
+  .markdown input[type="checkbox"] {
+    @apply mr-2 inline-grid size-3.5 translate-y-0.5 appearance-none place-content-center rounded-[4px] border border-input bg-background;
+  }
+  .markdown input[type="checkbox"]:checked {
+    @apply border-primary bg-primary;
+  }
+  .markdown input[type="checkbox"]:checked::after {
+    @apply h-1 w-2 -translate-y-px -rotate-45 border-b-2 border-l-2 border-primary-foreground content-[""];
+  }
+  .markdown li:has(> input[type="checkbox"]:checked) {
+    @apply text-muted-foreground line-through decoration-muted-foreground/50;
   }
   .markdown a {
-    @apply text-primary underline-offset-4 hover:underline;
+    @apply font-medium text-primary underline-offset-4 hover:underline;
   }
   .markdown :not(pre) > code {
-    @apply rounded bg-muted px-1 py-0.5 text-[0.85em];
-  }
-  .markdown pre {
-    @apply overflow-x-auto rounded-lg bg-muted p-3 text-[13px];
+    @apply rounded-md bg-muted px-1 py-0.5 font-mono text-[0.85em];
   }
   .markdown blockquote {
-    @apply border-l-2 border-primary/50 pl-3 text-muted-foreground;
+    @apply rounded-r-lg border-l-2 border-primary/60 bg-primary/5 py-2 pr-3 pl-3 text-foreground/90;
+  }
+  .markdown hr {
+    @apply my-6 border-border;
+  }
+  .markdown img {
+    @apply max-w-full rounded-lg;
+  }
+  .markdown .markdown-table {
+    @apply overflow-x-auto rounded-lg ring-1 ring-border;
+  }
+  .markdown table {
+    @apply w-full border-collapse text-[13px];
+  }
+  .markdown th {
+    @apply bg-muted/60 text-left font-medium;
+  }
+  .markdown :is(th, td) {
+    @apply border-b px-3 py-1.5;
+  }
+  .markdown tr:last-child td {
+    @apply border-b-0;
+  }
+  .markdown .katex-display {
+    @apply overflow-x-auto overflow-y-hidden py-1;
+  }
+
+  /* Code blocks (CodeBlock): Shiki emits both themes as CSS variables; pick one per mode. */
+  .code-block-body pre {
+    @apply m-0 overflow-x-auto bg-transparent! px-3.5 py-3 font-mono text-[13px] leading-[1.6];
+  }
+  .code-block-body .shiki span {
+    color: var(--shiki-light);
+  }
+  .dark .code-block-body .shiki span {
+    color: var(--shiki-dark);
   }
 }

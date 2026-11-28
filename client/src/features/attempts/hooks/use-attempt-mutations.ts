@@ -16,13 +16,14 @@ export function useCreateAttempt(problemId: number, { toastErrors = true } = {})
   })
 }
 
-export function useUpdateAttempt() {
+/** `toastErrors: false` when the caller shows errors inline (edit attempt dialog). */
+export function useUpdateAttempt({ toastErrors = true } = {}) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, patch }: { id: number; patch: AttemptPatchInput }) =>
       api.patch<Attempt>(`/attempts/${id}`, patch),
     onSuccess: () => invalidateAfter(queryClient, "attempt"),
-    meta: { errorTitle: "Couldn't update attempt" },
+    meta: toastErrors ? { errorTitle: "Couldn't update attempt" } : { errorToast: false },
   })
 }
 

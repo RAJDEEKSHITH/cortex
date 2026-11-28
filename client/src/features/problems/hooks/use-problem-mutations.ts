@@ -19,7 +19,8 @@ export function useCreateProblem({ toastErrors = true }: { toastErrors?: boolean
   })
 }
 
-export function useUpdateProblem() {
+/** `toastErrors: false` when the caller shows errors inline (edit metadata dialog). */
+export function useUpdateProblem({ toastErrors = true }: { toastErrors?: boolean } = {}) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, patch }: { id: number; patch: ProblemPatchInput }) =>
@@ -28,7 +29,7 @@ export function useUpdateProblem() {
       queryClient.setQueryData(qk.problems.detail(detail.id), detail)
       return invalidateAfter(queryClient, "problem")
     },
-    meta: { errorTitle: "Couldn't update problem" },
+    meta: toastErrors ? { errorTitle: "Couldn't update problem" } : { errorToast: false },
   })
 }
 

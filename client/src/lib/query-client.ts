@@ -1,6 +1,6 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { errorMessage } from "./api"
+import { ApiError, errorMessage } from "./api"
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -19,7 +19,9 @@ export function createQueryClient() {
       queries: {
         staleTime: 30_000,
         refetchOnWindowFocus: true,
-        retry: 1,
+        // One retry for flaky failures; a 4xx (not found, validation) won't change on retry.
+        retry: (failures, error) =>
+          failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
       },
     },
     // One place for "toast on mutation errors" so no mutation fails silently.
