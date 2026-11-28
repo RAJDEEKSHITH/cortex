@@ -13,18 +13,20 @@ import { PlatformSelect } from "../platform-select"
 import { TagInput } from "../tag-input"
 import { AttemptFields } from "./attempt-fields"
 import { LinkField } from "./link-field"
+import type { QuickAddPrefill } from "./quick-add-context"
 import { SourceFields } from "./source-fields"
 import { useQuickAddForm } from "./use-quick-add-form"
 
 interface QuickAddBodyProps {
+  prefill: QuickAddPrefill
   onSaved: (problem: ProblemDetail, again: boolean) => void
   onClose: () => void
 }
 
 /** The §9.4 form. Mounted only while the dialog is open, so every open starts fresh. */
-export function QuickAddBody({ onSaved, onClose }: QuickAddBodyProps) {
+export function QuickAddBody({ prefill, onSaved, onClose }: QuickAddBodyProps) {
   const { form, update, detect, errors, checkedUrl, duplicateId, submit, isSaving } =
-    useQuickAddForm(onSaved)
+    useQuickAddForm(onSaved, prefill)
 
   useShortcut("dialog.submit", () => submit(false))
   useShortcut("dialog.submit-another", () => submit(true))

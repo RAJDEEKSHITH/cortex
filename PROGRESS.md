@@ -5,8 +5,8 @@
 ## Status
 
 - **Current phase:** 6 — Contests
-- **Next step:** **6.1 Contests list & detail (+ upsolve queue)**
-- **Last updated:** 2026-11-28 (Phase 5 done)
+- **Next step:** **6.2 Rating chart**
+- **Last updated:** 2026-11-28 (6.1 done)
 
 ## Checklist
 
@@ -46,7 +46,7 @@
 - [x] 5.3 Todos
 
 ### Phase 6 — Contests
-- [ ] 6.1 Contests list & detail (+ upsolve queue)
+- [x] 6.1 Contests list & detail (+ upsolve queue)
 - [ ] 6.2 Rating chart
 
 ### Phase 7 — Dashboard
@@ -181,6 +181,9 @@ Newest at the bottom. Format: `YYYY-MM-DD — decision — reason`.
 - 2026-11-28 — Todos: tab in the URL (`?tab=done`); `/` focuses "Add a todo…"; drag only by the handle (double-click edits, checkbox toggles); selection remembers its index so it stays at the same height when the selected todo leaves the list. `mod+l` turns the row's link area into an inline problem search (Base UI combobox over `/api/problems?q=`, empty query = newest problems; Esc / click away cancels).
 - 2026-11-28 — Todo delete Undo = `useRestoreTodo`: re-create (new id) → mark done again, or move between the old neighbors (a stale neighbor leaves it on top). Chosen over a delayed delete, which any refetch during the toast would visually undo. Recorded in IMPLEMENTATION.md §9.12.
 - 2026-11-28 — dnd axis modifiers live in `lib/dnd-modifiers.ts` (horizontal for solution tabs, vertical for todos); `lib/use-debounced-value.ts` added for the todo link search.
+- 2026-11-28 — Notes autosave generalized for the contest reflection: `features/markdown/{use-markdown-autosave,use-markdown-notes,markdown-notes,save-status,notes-mode}` take a `save(value)` function (problem notes and contest reflection both use them; the problem-only copies were removed). `UnsavedChangesGuard` moved to `components/common` (`editsDirty` optional) — still one per page (React Router allows a single blocker).
+- 2026-11-28 — Quick add prefill: `useOpenQuickAdd()` now takes an optional `QuickAddPrefill` (platform, source, contestId, contestResult, date); AppShell keeps it for "save & add another". Buttons wrap the opener (`() => openQuickAdd()`) so a click event is never taken as a prefill. Recorded in IMPLEMENTATION.md §9.11.
+- 2026-11-28 — Contests: new common `ContestResultBadge` (icon + text, easy / medium / primary tint; also replaces the plain chip in the problem header) and `RatingDelta` (arrow + sign + color). Contest form refuses future dates and nulls ratings when unrated; creating opens the new contest. No platform filter on the table in 6.1 — 6.2's platform tabs belong to the chart. `/contests/:id` is a lazy route (markdown stack for the reflection), `ContestDetailSkeleton` as `HydrateFallback`; the page declares only the `editor` shortcut scope (§10 has no contest shortcuts).
 
 ## Session log
 
@@ -224,6 +227,7 @@ Newest at the bottom. Each entry: date · steps · summary · files · **how to 
 - 2026-11-28 · 5.2 · Revision session (§9.10): focus mode with top bar (logo, "3 / 12" + progress bar, Exit `Esc`), problem header (title, column, platform, difficulty, patterns, Open link `o`), Key insight / Solutions (complexities + write-ups with copyable code) / Notes hidden behind "Recall it first, then reveal" (`space` next, `shift+space` all, or click), sticky action bar: Log revision `1`, Log re-solve… `2`, then To Revise `←` / Revising `↓` / Confident `→` (move + next); next problem prefetched; end screen with Revisions / Re-solves / Now confident and a per-problem list (attempts with outcome icons, column before → after). · Files: `client/src/features/revision/session/*`, `client/src/pages/revision-session.tsx`, `client/src/features/attempts/{log-attempt-dialog,log-attempt-form}.tsx`, `client/src/app/router.tsx` · Verify: /revision → `Ctrl+Enter`; for 5 problems: `Space`, `Shift+Space`, `1` (once also `2` → pick an outcome → `Ctrl+Enter`), then `→` / `↓` / `←`; finish the rest with `↓` → summary; `Esc` → board shows the moves; the problems' History tabs show the logged revisions.
 - 2026-11-28 · 5.3 · Todos (§9.12): "Add a todo…" (Enter adds on top, focus stays, `/` focuses it), Active / Done tabs with counts (`?tab=done`), rows with drag handle (dnd-kit, optimistic reorder), checkbox, inline edit (double-click or `e`; Enter / blur saves, Esc cancels), linked problem chip (opens the problem, × unlinks), link via `mod+l` or the link button (inline search), delete button / `Delete` / `Backspace` with Undo; `j/k/x/e`; done rows show when they were done; skeleton / empty / error states. · Files: `client/src/features/todos/*`, `client/src/pages/todos.tsx`, `client/src/lib/{dnd-modifiers,use-debounced-value}.ts`, `client/src/features/solutions/solution-tab-strip.tsx` · Verify: /todos → `/`, add two todos with Enter; `Esc`, `j`, `e`, rename, Enter; `Ctrl+L`, type "coin", Enter → chip "LC Coin Change" (click → problem page); drag a row by its handle, reload → order kept; `x` → moves to Done; `Delete` on another → Undo → back in the same place.
 - 2026-11-28 · notes · 5.1–5.3 driven in headless Edge over the DevTools protocol on a seeded scratch DB (board: keyboard moves, pointer drag across / within / to column end, order after reload, forced 500 → optimistic then rolled back + toast, `x` + Undo, context menu, filters, `enter`, `mod+enter`, Space keyboard drag; session: 5 problems keyboard-only incl. a re-solve through the dialog, summary 5 / 1 / 2, `start=` first, Esc keeps filters; todos: everything in its Verify line) — both themes screenshotted, no console errors. `pnpm typecheck / lint / test (51 + 20) / build` pass.
+- 2026-11-28 · 6.1 · Contests list & detail (§9.11 without chart): /contests table (date, platform, name, Unrated tag, rank, rating after + colored Δ, solved/total · +upsolved · pending left with tooltips; row click or name opens), **Upsolve queue** card (oldest contest first, contest link + date, "Log upsolve"), **New contest** dialog (validation inline, live Δ, `mod+enter`); /contests/:id header (name, platform, full date, Rated, Open contest, Edit, Delete… keeping problems), stat row (rank, rating before → after, change, solved X / total + upsolve progress), problems with result badges + "Log upsolve" for pending, **Add problem** → quick add prefilled with the contest, Reflection markdown notes with autosave; skeletons, empty, error and not-found states. Problem notes now use the shared markdown notes pieces. · Files: `client/src/features/contests/{form,list,detail}/*`, `client/src/features/contests/{upsolve-queue.tsx,hooks/use-contests.ts}`, `client/src/pages/{contests,contest-detail}.tsx`, `client/src/features/markdown/{use-markdown-autosave,use-markdown-notes,markdown-notes,save-status,notes-mode}.ts(x)`, `client/src/components/common/{contest-result-badge,rating-delta,unsaved-changes-guard}.tsx`, `client/src/features/problems/{quick-add-dialog.tsx,quick-add/*,detail/problem-detail-view.tsx,detail/problem-header.tsx}`, `client/src/app/{router.tsx,layout/app-shell.tsx}`, `client/src/pages/problems.tsx` · Verify: `pnpm dev` → /contests: 4 seed contests, queue lists 3 pending; open "Educational Codeforces Round 156" → "Decreasing String" shows Upsolve pending → **Log upsolve** → Solved alone → `Ctrl+Enter` → badge becomes Upsolved, "1 of 1 upsolved", sidebar Contests badge 3 → 2, queue on /contests drops it. **New contest** → `Ctrl+Enter` empty shows "Contest name is required"; fill in → Create → lands on the contest; **Add problem** → quick add shows Contest + this contest; Reflection → Edit → type → "Saved"; Edit → change rank; ⋯ → Delete contest… → back on /contests, the problem is still in /problems. /contests/99999 → "Contest not found". · Notes: driven in headless Edge over CDP on a seeded scratch DB (both themes screenshotted, problem-notes autosave re-checked after the refactor, no console errors). `pnpm typecheck / lint / test (51 + 20) / build` pass.
 
 ## Known issues / tech debt
 
@@ -234,7 +238,7 @@ Newest at the bottom. Each entry: date · steps · summary · files · **how to 
 - Zod enum errors put the full list of allowed values in `details` (124 entries for a bad pattern id) — fine for an API, the client shows `message`.
 - The `PROBLEM_ID` raw-SQL workaround means correlated subqueries are written as SQL text; if the schema renames `problems`/`contests`, those strings must change too (typecheck won't catch it; the tests and curl checks would).
 - Problem page: deleting a problem within ~1 s of typing in its notes (autosave still pending) makes the leave guard try to save notes of a deleted problem → "couldn't be saved" prompt (Leave works). Rare; fix if it ever bites.
-- `useBlocker` is per page; only the problem page uses it today. If another page needs a guard, lift it into a small shared hook.
+- `UnsavedChangesGuard` (`useBlocker`) is one per page — a page with two independent drafts would need to combine them into one guard.
 - Undo of a todo delete re-creates it: new id, and a done todo's "done" date becomes now. Undo of a board removal isn't optimistic (the card is no longer in the cache) — it reappears after the refetch (instant on localhost).
 - Revision session progress lives in component state: reloading the session page starts over (with the board as it is then).
 

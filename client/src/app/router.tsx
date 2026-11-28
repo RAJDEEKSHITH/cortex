@@ -1,7 +1,7 @@
 import { createBrowserRouter, type RouteObject } from "react-router-dom"
+import { ContestDetailSkeleton } from "@/features/contests/detail/contest-detail-skeleton"
 import { ProblemDetailSkeleton } from "@/features/problems/detail/problem-detail-skeleton"
 import { SessionSkeleton } from "@/features/revision/session/session-skeleton"
-import { ContestDetailPage } from "@/pages/contest-detail"
 import { ContestsPage } from "@/pages/contests"
 import { DashboardPage } from "@/pages/dashboard"
 import { NotFoundPage } from "@/pages/not-found"
@@ -49,7 +49,14 @@ export const router = createBrowserRouter([
           },
           { path: "revision", Component: RevisionPage, handle: page("Revision") },
           { path: "contests", Component: ContestsPage, handle: page("Contests") },
-          { path: "contests/:id", Component: ContestDetailPage, handle: page("Contest") },
+          {
+            path: "contests/:id",
+            // Lazy: the reflection notes use the same markdown stack as the problem page.
+            lazy: () =>
+              import("@/pages/contest-detail").then((m) => ({ Component: m.ContestDetailPage })),
+            HydrateFallback: ContestDetailSkeleton,
+            handle: page("Contest"),
+          },
           { path: "todos", Component: TodosPage, handle: page("Todos") },
           { path: "shortcuts", Component: ShortcutsPage, handle: page("Shortcuts") },
           { path: "settings", Component: SettingsPage, handle: page("Settings") },

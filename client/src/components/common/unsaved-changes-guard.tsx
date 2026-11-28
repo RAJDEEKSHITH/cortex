@@ -7,7 +7,7 @@ interface UnsavedChangesGuardProps {
   notesDirty: boolean
   flushNotes: () => Promise<boolean>
   /** An explicit-save editor (a solution) has changes — leaving asks to discard them. */
-  editsDirty: boolean
+  editsDirty?: boolean
 }
 
 type Prompt = "notes-failed" | "discard-edits"
@@ -26,13 +26,13 @@ const PROMPTS = {
 } as const
 
 /**
- * Leaving the page saves pending notes first; it only asks when that fails or when a solution
+ * One per page (React Router allows a single blocker). Leaving the page saves pending notes first; it only asks when that fails or when a solution
  * edit would be lost. Closing / reloading the tab gets the browser's own "leave site?" prompt.
  */
 export function UnsavedChangesGuard({
   notesDirty,
   flushNotes,
-  editsDirty,
+  editsDirty = false,
 }: UnsavedChangesGuardProps) {
   const dirty = notesDirty || editsDirty
   const blocker = useBlocker(dirty)

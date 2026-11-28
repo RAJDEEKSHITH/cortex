@@ -10,14 +10,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { QuickAddBody } from "./quick-add/quick-add-body"
+import type { QuickAddPrefill } from "./quick-add/quick-add-context"
 
 interface QuickAddDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Kept for "save & add another" (e.g. several problems of one contest). */
+  prefill: QuickAddPrefill
 }
 
 /** Quick add (IMPLEMENTATION.md §9.4) — `N` from anywhere. */
-export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
+export function QuickAddDialog({ open, onOpenChange, prefill }: QuickAddDialogProps) {
   const navigate = useNavigate()
   // Bumped by "save & add another" to remount a fresh form (and refocus the link field).
   const [formKey, setFormKey] = useState(0)
@@ -39,7 +42,12 @@ export function QuickAddDialog({ open, onOpenChange }: QuickAddDialogProps) {
             Paste a link, pick patterns, log the outcome — done in under 30 seconds.
           </DialogDescription>
         </DialogHeader>
-        <QuickAddBody key={formKey} onSaved={handleSaved} onClose={() => onOpenChange(false)} />
+        <QuickAddBody
+          key={formKey}
+          prefill={prefill}
+          onSaved={handleSaved}
+          onClose={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   )

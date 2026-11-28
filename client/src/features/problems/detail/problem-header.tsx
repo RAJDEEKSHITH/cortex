@@ -1,6 +1,7 @@
 import { ArrowLeft, ExternalLink, Star } from "lucide-react"
 import { Link } from "react-router-dom"
-import { CONTEST_RESULT_LABELS, type ProblemDetail, type RevisionStatus } from "@cortex/shared"
+import type { ProblemDetail, RevisionStatus } from "@cortex/shared"
+import { ContestResultBadge } from "@/components/common/contest-result-badge"
 import { DifficultyBadge } from "@/components/common/difficulty-badge"
 import { PlatformBadge } from "@/components/common/platform-badge"
 import { Button } from "@/components/ui/button"
@@ -63,11 +64,7 @@ export function ProblemHeader({
               difficultyLabel={problem.difficultyLabel}
               rating={problem.rating}
             />
-            {problem.contestResult && (
-              <span className="inline-flex h-5 items-center rounded-md bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">
-                {CONTEST_RESULT_LABELS[problem.contestResult]}
-              </span>
-            )}
+            {problem.contestResult && <ContestResultBadge result={problem.contestResult} />}
           </div>
         </div>
 

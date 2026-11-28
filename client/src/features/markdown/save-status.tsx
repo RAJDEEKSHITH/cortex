@@ -1,6 +1,6 @@
 import { Check, CircleAlert, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { SaveStatus } from "./use-notes-autosave"
+import type { SaveStatus } from "./use-markdown-autosave"
 
 const TEXT: Record<SaveStatus, string> = {
   saved: "Saved",

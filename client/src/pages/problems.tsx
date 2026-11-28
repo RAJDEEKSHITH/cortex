@@ -24,7 +24,7 @@ export function ProblemsPage() {
   const total = list.data?.pages[0]?.total ?? 0
 
   const newProblem = (
-    <Button onClick={openQuickAdd} className="gap-2">
+    <Button onClick={() => openQuickAdd()} className="gap-2">
       <Plus />
       New problem
       <ShortcutKbd id="global.new-problem" tone="inverse" />

@@ -1,27 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useUpdateProblem } from "../hooks/use-problem-mutations"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 export type SaveStatus = "saved" | "unsaved" | "saving" | "error"
 
 const AUTOSAVE_DELAY_MS = 1200
 
 /**
- * Notes draft with autosave 1.2s after the last keystroke (§9.6). Saves are chained so they reach
- * the server in order; `flush()` saves now and resolves to whether everything is stored.
- * Lives at page level so switching tabs never loses or reloads a draft.
+ * Markdown draft with autosave 1.2s after the last keystroke (§9.6, §9.11). Saves are chained so
+ * they reach the server in order; `flush()` saves now and resolves to whether everything is stored.
+ * `save` must reject on failure (a mutation's `mutateAsync`); the latest one is always used.
  */
-export function useNotesAutosave(problemId: number, initial: string) {
-  const update = useUpdateProblem()
-  const mutateAsync = update.mutateAsync
+export function useMarkdownAutosave(save: (value: string) => Promise<unknown>, initial: string) {
   const [draft, setDraft] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [inFlight, setInFlight] = useState(0)
   const [failed, setFailed] = useState(false)
 
+  const saveRef = useRef(save)
   const latest = useRef(initial)
   const savedRef = useRef(initial)
   const chain = useRef<Promise<boolean>>(Promise.resolve(true))
   const timer = useRef<number | undefined>(undefined)
+
+  useLayoutEffect(() => {
+    saveRef.current = save
+  })
 
   const flush = useCallback((): Promise<boolean> => {
     window.clearTimeout(timer.current)
@@ -30,7 +32,7 @@ export function useNotesAutosave(problemId: number, initial: string) {
       if (value === savedRef.current) return true
       setInFlight((n) => n + 1)
       try {
-        await mutateAsync({ id: problemId, patch: { notesMd: value } })
+        await saveRef.current(value)
         savedRef.current = value
         setSaved(value)
         setFailed(false)
@@ -43,7 +45,7 @@ export function useNotesAutosave(problemId: number, initial: string) {
       }
     })
     return chain.current
-  }, [mutateAsync, problemId])
+  }, [])
 
   const onChange = useCallback(
     (value: string) => {
@@ -55,7 +57,7 @@ export function useNotesAutosave(problemId: number, initial: string) {
     [flush]
   )
 
-  // Leaving the page (or another problem) with a pending change still saves it.
+  // Leaving the page with a pending change still saves it.
   useEffect(
     () => () => {
       if (latest.current !== savedRef.current) void flush()
@@ -70,4 +72,4 @@ export function useNotesAutosave(problemId: number, initial: string) {
   return { draft, onChange, flush, dirty, status }
 }
 
-export type NotesAutosave = ReturnType<typeof useNotesAutosave>
+export type MarkdownAutosave = ReturnType<typeof useMarkdownAutosave>

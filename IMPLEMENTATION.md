@@ -673,6 +673,13 @@ re-solve dialog skips the board follow-up toast (the session's own moves replace
 - Detail page: header (name, platform, date, link, rated), stat row (rank, rating before → after, Δ,
   solved X / total), problems list with contest result badges and quick actions (mark upsolved via
   log attempt), **Add problem** (opens quick add prefilled with contest), reflection notes (markdown, autosave).
+- New / Edit contest dialog: name, platform, date (≤ today), link, Rated switch (unrated hides the
+  rating fields and saves them as null), rank, problems total, rating before / after with a live Δ.
+  Creating navigates to the new contest. Delete (ConfirmDialog) keeps the problems, unlinked.
+- **Add problem** prefill: platform, source = contest, this contest, result = In contest, attempt date =
+  contest date (kept for "save & add another"). Pages open quick add with `useOpenQuickAdd()(prefill)`.
+- "Log upsolve" (detail rows and the upsolve queue) opens the §9.8 log attempt dialog; a successful
+  attempt moves the problem to Upsolved (§7.1).
 
 ### 9.12 Todos (`/todos`)
 Input at top ("Add a todo…", Enter adds). Tabs Active / Done. Rows: drag handle, checkbox, text

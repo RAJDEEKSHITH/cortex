@@ -18,10 +18,11 @@ export function useContests(query: ContestListQuery = {}) {
   })
 }
 
-export function useContest(id: number) {
+export function useContest(id: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: qk.contests.detail(id),
     queryFn: () => api.get<ContestDetail>(`/contests/${id}`),
+    enabled,
   })
 }
 

@@ -15,6 +15,7 @@ import {
   type QuickAddField,
   type QuickAddForm,
 } from "./form"
+import type { QuickAddPrefill } from "./quick-add-context"
 
 export type UpdateField = <K extends QuickAddField>(key: K, value: QuickAddForm[K]) => void
 
@@ -40,8 +41,11 @@ function focusFirstError(errors: FieldErrors) {
   }
 }
 
-export function useQuickAddForm(onSaved: (problem: ProblemDetail, again: boolean) => void) {
-  const [form, setForm] = useState(initialQuickAdd)
+export function useQuickAddForm(
+  onSaved: (problem: ProblemDetail, again: boolean) => void,
+  prefill: QuickAddPrefill = {}
+) {
+  const [form, setForm] = useState(() => ({ ...initialQuickAdd(), ...prefill }))
   const [errors, setErrors] = useState<FieldErrors>({})
   const [checkedUrl, setCheckedUrl] = useState("")
   const [duplicateId, setDuplicateId] = useState<number | null>(null)

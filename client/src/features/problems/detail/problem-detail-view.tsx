@@ -6,19 +6,23 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { HistoryPanel } from "@/features/attempts/history-panel"
 import { LogAttemptDialog } from "@/features/attempts/log-attempt-dialog"
 import { SolutionsPanel } from "@/features/solutions/solutions-panel"
-import { useDeleteProblem } from "../hooks/use-problem-mutations"
+import { MarkdownNotes } from "@/features/markdown/markdown-notes"
+import { useMarkdownNotes } from "@/features/markdown/use-markdown-notes"
+import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
+import { UnsavedChangesGuard } from "@/components/common/unsaved-changes-guard"
+import { useDeleteProblem, useUpdateProblem } from "../hooks/use-problem-mutations"
 import { useProblemActions } from "../list/use-problem-actions"
 import { EditDetailsDialog } from "./edit-details-dialog"
 import { KeyInsightCard } from "./key-insight-card"
 import { MetaPanel } from "./meta-panel"
-import { NotesPanel } from "./notes-panel"
 import { ProblemHeader } from "./problem-header"
 import { readProblemTab, writeProblemTab, type ProblemTab } from "./problem-tab"
 import { ProblemTabs } from "./problem-tabs"
-import { UnsavedChangesGuard } from "./unsaved-changes-guard"
-import { useNotesController } from "./use-notes-controller"
 import { useProblemPageShortcuts } from "./use-problem-page-shortcuts"
 import { useProblemPatch } from "./use-problem-patch"
+
+const NOTES_PLACEHOLDER =
+  "Approach, observations, edge cases… Paste code inside a C++ block (toolbar)."
 
 /** Which attempt dialog is open: a new attempt, or editing one from the history. */
 type AttemptDialog = { kind: "new" } | { kind: "edit"; attempt: Attempt } | null
@@ -29,7 +33,11 @@ export function ProblemDetailView({ problem }: { problem: ProblemDetail }) {
   const actions = useProblemActions()
   const { save } = useProblemPatch(problem.id)
   const remove = useDeleteProblem()
-  const notesCtl = useNotesController(problem.id, problem.notesMd)
+  const updateProblem = useUpdateProblem()
+  const notesCtl = useMarkdownNotes(
+    (notesMd) => updateProblem.mutateAsync({ id: problem.id, patch: { notesMd } }),
+    problem.notesMd
+  )
   const [tab, setTabState] = useState<ProblemTab>(readProblemTab)
   const [attemptDialog, setAttemptDialog] = useState<AttemptDialog>(null)
   const [solutionDirty, setSolutionDirty] = useState(false)
@@ -87,11 +95,15 @@ export function ProblemDetailView({ problem }: { problem: ProblemDetail }) {
                 label: "Notes",
                 shortcut: "problem.tab-notes",
                 content: (
-                  <NotesPanel
-                    notes={notesCtl.notes}
-                    mode={notesCtl.mode}
-                    onModeChange={notesCtl.setMode}
-                    viewRef={notesCtl.viewRef}
+                  <MarkdownNotes
+                    controller={notesCtl}
+                    placeholder={NOTES_PLACEHOLDER}
+                    emptyHint={
+                      <>
+                        No notes yet — press <ShortcutKbd id="problem.edit-notes" /> to start
+                        writing.
+                      </>
+                    }
                   />
                 ),
               },
