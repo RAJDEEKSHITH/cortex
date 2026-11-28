@@ -66,7 +66,7 @@ export function UpsolveQueue() {
                   />
                   <Link
                     to={`/problems/${item.id}`}
-                    className="truncate text-[13px] font-medium outline-none hover:text-primary focus-visible:underline"
+                    className="truncate text-[13px] font-medium rounded-sm outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {item.title}
                   </Link>
@@ -74,7 +74,7 @@ export function UpsolveQueue() {
                 <p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                   <Link
                     to={`/contests/${item.contest.id}`}
-                    className="truncate outline-none hover:text-foreground focus-visible:underline"
+                    className="truncate rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {item.contest.name}
                   </Link>

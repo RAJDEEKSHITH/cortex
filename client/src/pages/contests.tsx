@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { ContestDialog } from "@/features/contests/form/contest-dialog"
 import { useContests } from "@/features/contests/hooks/use-contests"
 import { ContestsTable } from "@/features/contests/list/contests-table"
-import { RatingChartCard } from "@/features/contests/rating/rating-chart-card"
 import { UpsolveQueue } from "@/features/contests/upsolve-queue"
 import { errorMessage } from "@/lib/api"
 
@@ -30,13 +29,12 @@ export function ContestsPage() {
     <>
       <PageHeader
         title="Contests"
-        description="Ratings, ranks and your upsolve queue."
+        description="Ranks, what you solved in contest, and your upsolve queue."
         actions={newContest}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-6">
-          {!noContests && <RatingChartCard onNewContest={() => setCreating(true)} />}
           {contests.isPending ? (
             <div className="rounded-xl bg-card p-2 ring-1 ring-foreground/10">
               <SkeletonList rows={6} />

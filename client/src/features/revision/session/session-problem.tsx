@@ -130,6 +130,7 @@ export function SessionProblem({
           revealed={i < revealed}
           isNext={i === revealed}
           onReveal={() => onReveal(i + 1)}
+          onRevealAll={() => onReveal(sections.length)}
         >
           {section.body}
         </SessionSection>

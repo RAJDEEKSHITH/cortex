@@ -14,8 +14,6 @@ export interface ContestForm {
   date: string
   isRated: boolean
   rank: string
-  ratingBefore: string
-  ratingAfter: string
   problemsTotal: string
 }
 
@@ -33,8 +31,6 @@ export function contestFormFrom(contest?: Contest): ContestForm {
       date: todayLocal(),
       isRated: true,
       rank: "",
-      ratingBefore: "",
-      ratingAfter: "",
       problemsTotal: "",
     }
   }
@@ -45,8 +41,6 @@ export function contestFormFrom(contest?: Contest): ContestForm {
     date: contest.date,
     isRated: contest.isRated,
     rank: numText(contest.rank),
-    ratingBefore: numText(contest.ratingBefore),
-    ratingAfter: numText(contest.ratingAfter),
     problemsTotal: numText(contest.problemsTotal),
   }
 }
@@ -65,8 +59,6 @@ function isField(key: PropertyKey | undefined): key is ContestField {
 // zod's generic number messages replaced with what the inputs expect.
 const FRIENDLY: Partial<Record<ContestField, string>> = {
   rank: "Rank is a whole number from 1",
-  ratingBefore: "Rating is a whole number from 0 to 5000",
-  ratingAfter: "Rating is a whole number from 0 to 5000",
   problemsTotal: "From 1 to 50 problems",
   date: "Pick the contest date",
 }
@@ -83,9 +75,6 @@ export function parseContestForm(form: ContestForm): ContestParseResult {
     date: form.date,
     isRated: form.isRated,
     rank: toNumber(form.rank),
-    // An unrated contest has no rating change to record.
-    ratingBefore: form.isRated ? toNumber(form.ratingBefore) : null,
-    ratingAfter: form.isRated ? toNumber(form.ratingAfter) : null,
     problemsTotal: toNumber(form.problemsTotal),
   })
   const errors: ContestFieldErrors = {}
@@ -98,14 +87,4 @@ export function parseContestForm(form: ContestForm): ContestParseResult {
     errors[field] ??= FRIENDLY[field] ?? issue.message
   }
   return { ok: false, errors }
-}
-
-/** Live Δ preview next to "Rating after" (null until both ratings are numbers). */
-export function previewDelta(form: ContestForm): number | null {
-  const before = toNumber(form.ratingBefore)
-  const after = toNumber(form.ratingAfter)
-  if (before === null || after === null || !Number.isInteger(before) || !Number.isInteger(after)) {
-    return null
-  }
-  return after - before
 }

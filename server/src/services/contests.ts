@@ -1,12 +1,9 @@
 import type {
-  Contest,
   ContestCreateData,
   ContestDetail,
   ContestListItem,
   ContestListQuery,
   ContestPatchData,
-  RatingHistoryQuery,
-  RatingPoint,
   UpsolveItem,
 } from "@cortex/shared"
 import { and, asc, desc, eq, getTableColumns, inArray, isNotNull, sql } from "drizzle-orm"
@@ -31,14 +28,6 @@ const listSelection = {
   upsolvePending: resultCount("upsolve_pending"),
 }
 
-function ratingDelta(c: Pick<Contest, "ratingBefore" | "ratingAfter">): number | null {
-  return c.ratingBefore === null || c.ratingAfter === null ? null : c.ratingAfter - c.ratingBefore
-}
-
-function withDelta<T extends Contest>(row: T): T & { ratingDelta: number | null } {
-  return { ...row, ratingDelta: ratingDelta(row) }
-}
-
 export function listContests(db: DbExecutor, query: ContestListQuery): ContestListItem[] {
   return db
     .select(listSelection)
@@ -46,7 +35,6 @@ export function listContests(db: DbExecutor, query: ContestListQuery): ContestLi
     .where(query.platform ? eq(contests.platform, query.platform) : undefined)
     .orderBy(desc(contests.date), desc(contests.id))
     .all()
-    .map(withDelta)
 }
 
 export function getContestDetail(db: DbExecutor, id: number): ContestDetail {
@@ -58,7 +46,7 @@ export function getContestDetail(db: DbExecutor, id: number): ContestDetail {
     asc(problems.createdAt),
     asc(problems.id),
   ])
-  return { ...withDelta(row), problems: contestProblems }
+  return { ...row, problems: contestProblems }
 }
 
 export function createContest(db: Db, data: ContestCreateData): ContestDetail {
@@ -105,35 +93,4 @@ export function upsolveQueue(db: DbExecutor): UpsolveItem[] {
     const contest = item.contestId === null ? undefined : refs.get(item.contestId)
     return contest ? [{ ...item, contest }] : []
   })
-}
-
-/** Rated contests with a known rating after, in date order. */
-export function ratingHistory(db: DbExecutor, query: RatingHistoryQuery): RatingPoint[] {
-  return db
-    .select()
-    .from(contests)
-    .where(
-      and(
-        eq(contests.isRated, true),
-        isNotNull(contests.ratingAfter),
-        query.platform ? eq(contests.platform, query.platform) : undefined
-      )
-    )
-    .orderBy(asc(contests.date), asc(contests.id))
-    .all()
-    .flatMap((c) =>
-      c.ratingAfter === null
-        ? []
-        : [
-            {
-              date: c.date,
-              rating: c.ratingAfter,
-              contestId: c.id,
-              name: c.name,
-              platform: c.platform,
-              rank: c.rank,
-              ratingDelta: ratingDelta(c),
-            },
-          ]
-    )
 }

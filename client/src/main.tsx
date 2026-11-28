@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client"
 import { RouterProvider } from "react-router-dom"
 import "./index.css"
 import { Providers } from "./app/providers"
+import { prefetchPages } from "./app/route-imports"
 import { router } from "./app/router"
 
 const root = document.getElementById("root")
@@ -15,3 +16,5 @@ createRoot(root).render(
     </Providers>
   </StrictMode>
 )
+
+prefetchPages()

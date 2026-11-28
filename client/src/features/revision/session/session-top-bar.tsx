@@ -29,7 +29,7 @@ export function SessionTopBar({ position, total, exitTo }: SessionTopBarProps) {
             </span>
             <div className="h-1.5 w-32 overflow-hidden rounded-full bg-muted">
               <div
-                className="bg-brand h-full origin-left rounded-full transition-transform duration-250 ease-out"
+                className="bg-primary h-full origin-left rounded-full transition-transform duration-250 ease-out"
                 style={{ transform: `scaleX(${progress})` }}
               />
             </div>

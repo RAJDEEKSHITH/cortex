@@ -1,30 +1,14 @@
-import { createBrowserRouter, type RouteObject } from "react-router-dom"
+import { createBrowserRouter } from "react-router-dom"
 import { ContestDetailSkeleton } from "@/features/contests/detail/contest-detail-skeleton"
 import { ProblemDetailSkeleton } from "@/features/problems/detail/problem-detail-skeleton"
 import { SessionSkeleton } from "@/features/revision/session/session-skeleton"
-import { ContestsPage } from "@/pages/contests"
-import { DashboardPage } from "@/pages/dashboard"
 import { NotFoundPage } from "@/pages/not-found"
-import { ProblemsPage } from "@/pages/problems"
-import { RevisionPage } from "@/pages/revision"
-import { SettingsPage } from "@/pages/settings"
-import { ShortcutsPage } from "@/pages/shortcuts"
-import { TodosPage } from "@/pages/todos"
 import { AppShell } from "./layout/app-shell"
 import type { RouteHandle } from "./route-handle"
 import { RouteError } from "./route-error"
+import { PAGE_IMPORTS } from "./route-imports"
 
 const page = (title: string): RouteHandle => ({ title })
-
-// Dev-only token preview; the static DEV check lets Vite drop it from production builds.
-const devRoutes: RouteObject[] = import.meta.env.DEV
-  ? [
-      {
-        path: "/_ui",
-        lazy: () => import("@/pages/ui-preview").then((m) => ({ Component: m.UiPreviewPage })),
-      },
-    ]
-  : []
 
 export const router = createBrowserRouter([
   {
@@ -35,31 +19,60 @@ export const router = createBrowserRouter([
       {
         // Pathless layer so a page error renders inside the shell (sidebar stays usable).
         ErrorBoundary: () => <RouteError />,
+        // Every page is a lazy chunk. While one loads on a direct visit / reload, the shell renders
+        // with an empty outlet (a few ms on localhost); the page then shows its own loading state.
+        HydrateFallback: () => null,
         children: [
-          { index: true, Component: DashboardPage, handle: page("Dashboard") },
-          { path: "problems", Component: ProblemsPage, handle: page("Problems") },
+          {
+            index: true,
+            lazy: () => PAGE_IMPORTS.dashboard().then((m) => ({ Component: m.DashboardPage })),
+            handle: page("Dashboard"),
+          },
+          {
+            path: "problems",
+            lazy: () => PAGE_IMPORTS.problems().then((m) => ({ Component: m.ProblemsPage })),
+            handle: page("Problems"),
+          },
           {
             path: "problems/:id",
-            // Lazy: the editor/markdown stack (CodeMirror, react-markdown, KaTeX) is only needed here.
             lazy: () =>
-              import("@/pages/problem-detail").then((m) => ({ Component: m.ProblemDetailPage })),
-            // Shown while that chunk loads on a direct visit / reload.
+              PAGE_IMPORTS.problemDetail().then((m) => ({ Component: m.ProblemDetailPage })),
+            // The editor/markdown stack is the heaviest chunk, so it gets the page-shaped skeleton.
             HydrateFallback: ProblemDetailSkeleton,
             handle: page("Problem"),
           },
-          { path: "revision", Component: RevisionPage, handle: page("Revision") },
-          { path: "contests", Component: ContestsPage, handle: page("Contests") },
+          {
+            path: "revision",
+            lazy: () => PAGE_IMPORTS.revision().then((m) => ({ Component: m.RevisionPage })),
+            handle: page("Revision"),
+          },
+          {
+            path: "contests",
+            lazy: () => PAGE_IMPORTS.contests().then((m) => ({ Component: m.ContestsPage })),
+            handle: page("Contests"),
+          },
           {
             path: "contests/:id",
-            // Lazy: the reflection notes use the same markdown stack as the problem page.
             lazy: () =>
-              import("@/pages/contest-detail").then((m) => ({ Component: m.ContestDetailPage })),
+              PAGE_IMPORTS.contestDetail().then((m) => ({ Component: m.ContestDetailPage })),
             HydrateFallback: ContestDetailSkeleton,
             handle: page("Contest"),
           },
-          { path: "todos", Component: TodosPage, handle: page("Todos") },
-          { path: "shortcuts", Component: ShortcutsPage, handle: page("Shortcuts") },
-          { path: "settings", Component: SettingsPage, handle: page("Settings") },
+          {
+            path: "todos",
+            lazy: () => PAGE_IMPORTS.todos().then((m) => ({ Component: m.TodosPage })),
+            handle: page("Todos"),
+          },
+          {
+            path: "shortcuts",
+            lazy: () => PAGE_IMPORTS.shortcuts().then((m) => ({ Component: m.ShortcutsPage })),
+            handle: page("Shortcuts"),
+          },
+          {
+            path: "settings",
+            lazy: () => PAGE_IMPORTS.settings().then((m) => ({ Component: m.SettingsPage })),
+            handle: page("Settings"),
+          },
           { path: "*", Component: NotFoundPage, handle: page("Not found") },
         ],
       },
@@ -67,9 +80,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/revision/session",
-    // Lazy for the same reason as the problem page (markdown stack for the revealed sections).
-    lazy: () =>
-      import("@/pages/revision-session").then((m) => ({ Component: m.RevisionSessionPage })),
+    lazy: () => PAGE_IMPORTS.revisionSession().then((m) => ({ Component: m.RevisionSessionPage })),
     HydrateFallback: () => (
       <div className="mx-auto max-w-4xl px-6 py-22">
         <SessionSkeleton />
@@ -77,5 +88,4 @@ export const router = createBrowserRouter([
     ),
     ErrorBoundary: () => <RouteError fullScreen />,
   },
-  ...devRoutes,
 ])

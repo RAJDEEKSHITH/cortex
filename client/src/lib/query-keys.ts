@@ -3,7 +3,6 @@ import type {
   ContestListQuery,
   HeatmapQuery,
   ProblemListQuery,
-  RatingHistoryQuery,
   StatsQueryInput,
   TodoStatus,
 } from "@cortex/shared"
@@ -41,7 +40,6 @@ export const qk = {
     list: (query: ContestListQuery) => ["contests", "list", query] as const,
     detail: (id: number) => ["contests", "detail", id] as const,
     upsolve: () => ["contests", "upsolve"] as const,
-    ratingHistory: (query: RatingHistoryQuery) => ["contests", "rating-history", query] as const,
   },
 
   todos: {

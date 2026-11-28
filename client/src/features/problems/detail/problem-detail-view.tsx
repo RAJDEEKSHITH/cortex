@@ -86,7 +86,7 @@ export function ProblemDetailView({ problem }: { problem: ProblemDetail }) {
         onDelete={() => setDeleting(true)}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8">
         <div className="min-w-0 space-y-6">
           <KeyInsightCard
             value={problem.keyInsight}

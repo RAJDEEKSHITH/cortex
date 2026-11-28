@@ -1,3 +1,4 @@
+import { memo } from "react"
 import { format, parseISO } from "date-fns"
 import { CalendarClock, History } from "lucide-react"
 import { REVISION_STATUS_LABELS, type BoardCard, type BoardColumn } from "@cortex/shared"
@@ -13,8 +14,11 @@ interface BoardCardBodyProps {
   column: BoardColumn
 }
 
-/** Card content, shared by the sortable card and the drag overlay. */
-export function BoardCardBody({ card, column }: BoardCardBodyProps) {
+/**
+ * Card content, shared by the sortable card and the drag overlay. Memoized so keyboard selection
+ * (which re-renders every card wrapper) doesn't rebuild the badges and tooltips of every card.
+ */
+export const BoardCardBody = memo(function BoardCardBody({ card, column }: BoardCardBodyProps) {
   const [first, second, ...rest] = card.patterns
   const changedAt = card.revisionStatusChangedAt
 
@@ -58,7 +62,7 @@ export function BoardCardBody({ card, column }: BoardCardBodyProps) {
       </div>
     </>
   )
-}
+})
 
 function TimeInColumn({ changedAt, column }: { changedAt: string; column: BoardColumn }) {
   const span = timeInColumn(changedAt)

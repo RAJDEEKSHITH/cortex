@@ -21,7 +21,7 @@ export function ProblemDetailSkeleton() {
           </div>
         </div>
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-8">
         <div className="space-y-6">
           <Skeleton className="h-20 w-full rounded-xl" />
           <div className="space-y-4">

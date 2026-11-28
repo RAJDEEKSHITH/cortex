@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
-import { ArrowRight } from "lucide-react"
 import type { ContestDetail } from "@cortex/shared"
-import { RatingDelta } from "@/components/common/rating-delta"
 
 function Stat({ label, children, sub }: { label: string; children: ReactNode; sub?: ReactNode }) {
   return (
@@ -15,41 +13,39 @@ function Stat({ label, children, sub }: { label: string; children: ReactNode; su
 
 const Dash = () => <span className="text-muted-foreground/60">—</span>
 
-/** Rank · rating before → after · Δ · solved X / total · upsolve progress. */
+/** Rank · solved X / total · upsolve progress. */
 export function ContestStats({ contest }: { contest: ContestDetail }) {
-  const { rank, ratingBefore, ratingAfter, ratingDelta, problemsTotal } = contest
-  const leftover = contest.upsolved + contest.upsolvePending
+  const { rank, problemsTotal, upsolved, upsolvePending } = contest
+  const leftover = upsolved + upsolvePending
 
   return (
-    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <Stat label="Rank">{rank === null ? <Dash /> : `#${rank.toLocaleString()}`}</Stat>
-      <Stat label="Rating" sub={contest.isRated ? undefined : "Unrated contest"}>
-        {ratingBefore === null && ratingAfter === null ? (
-          <Dash />
-        ) : (
-          <span className="inline-flex items-center gap-1.5">
-            <span className="text-muted-foreground">{ratingBefore ?? "?"}</span>
-            <ArrowRight aria-label="to" className="size-4 text-muted-foreground" />
-            {ratingAfter ?? <span className="text-muted-foreground">?</span>}
-          </span>
-        )}
+    <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+      <Stat label="Rank" sub={contest.isRated ? undefined : "Unrated contest"}>
+        {rank === null ? <Dash /> : `#${rank.toLocaleString()}`}
       </Stat>
-      <Stat label="Change">
-        {ratingDelta === null ? <Dash /> : <RatingDelta delta={ratingDelta} />}
-      </Stat>
-      <Stat
-        label="Solved in contest"
-        sub={
-          leftover > 0
-            ? `${contest.upsolved} of ${leftover} upsolved`
-            : contest.problems.length > 0
-              ? "Nothing left to upsolve"
-              : undefined
-        }
-      >
+      <Stat label="Solved in contest">
         {contest.solvedInContest}
         {problemsTotal !== null && (
           <span className="text-base font-normal text-muted-foreground"> / {problemsTotal}</span>
+        )}
+      </Stat>
+      <Stat
+        label="Upsolved"
+        sub={
+          leftover === 0
+            ? undefined
+            : upsolvePending > 0
+              ? `${upsolvePending} still pending`
+              : "Nothing left to upsolve"
+        }
+      >
+        {leftover === 0 ? (
+          <Dash />
+        ) : (
+          <>
+            {upsolved}
+            <span className="text-base font-normal text-muted-foreground"> / {leftover}</span>
+          </>
         )}
       </Stat>
     </dl>

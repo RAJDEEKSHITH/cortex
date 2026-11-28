@@ -66,7 +66,10 @@ export function TodoRow({
       )}
     >
       {selected && (
-        <span aria-hidden className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full" />
+        <span
+          aria-hidden
+          className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
+        />
       )}
       {sortable ? (
         <button

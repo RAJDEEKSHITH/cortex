@@ -54,8 +54,6 @@ export interface SeedContest {
   url: string
   ago: number
   rank: number
-  ratingBefore: number
-  ratingAfter: number
   problemsTotal: number
   notes: string
 }

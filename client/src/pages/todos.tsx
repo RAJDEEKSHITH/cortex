@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/common/error-state"
 import { PageHeader } from "@/components/common/page-header"
 import { SkeletonList } from "@/components/common/skeleton-list"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { KeyHints, type KeyHint } from "@/features/shortcuts/key-hints"
 import { useShortcutScope } from "@/features/shortcuts/shortcut-context"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
 import { useTodos } from "@/features/todos/hooks/use-todos"
@@ -15,6 +16,13 @@ import { TodoList } from "@/features/todos/todo-list"
 import { errorMessage } from "@/lib/api"
 
 type Tab = Extract<TodoStatus, "active" | "done">
+
+const TODO_HINTS: KeyHint[] = [
+  { ids: ["todos.down", "todos.up"], label: "select" },
+  { ids: ["todos.toggle"], label: "done" },
+  { ids: ["todos.edit"], label: "edit" },
+  { ids: ["todos.link-problem"], label: "link" },
+]
 
 export function TodosPage() {
   useShortcutScope("todos")
@@ -51,20 +59,7 @@ export function TodosPage() {
               <Count value={done.data?.length} />
             </TabsTrigger>
           </TabsList>
-          <p className="hidden items-center gap-3 text-xs text-muted-foreground sm:flex">
-            <span className="inline-flex items-center gap-1">
-              <ShortcutKbd id="todos.down" /> <ShortcutKbd id="todos.up" /> select
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ShortcutKbd id="todos.toggle" /> done
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ShortcutKbd id="todos.edit" /> edit
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ShortcutKbd id="todos.link-problem" /> link
-            </span>
-          </p>
+          <KeyHints hints={TODO_HINTS} className="sm:flex" />
         </div>
         <TabsContent value="active" className="mt-1">
           <TodoPanel status="active" list={active} />

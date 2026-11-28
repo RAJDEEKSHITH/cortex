@@ -137,8 +137,8 @@ token names to these values and expose custom tokens to Tailwind via `@theme inl
 | `--input` | `#D9DCE5` | `#2A2E3D` | input borders |
 | `--ring` | `#5B4FE0` | `#7C6CF6` | focus ring |
 | `--destructive` | `#E11D48` | `#F43F5E` | delete |
-| `--brand-from` | `#4F46E5` | `#6366F1` | gradient start (indigo) |
-| `--brand-to` | `#9333EA` | `#A855F7` | gradient end (violet) |
+| `--brand-from` | `#7A6FF2` | `#8B80F8` | logo gradient start (light indigo) |
+| `--brand-to` | `#4A3ECF` | `#5A4BE6` | logo gradient end (deep indigo) |
 | `--highlight` | `#0891B2` | `#22D3EE` | rare highlight (today cell, records, streak) |
 | `--easy` | `#059669` | `#34D399` | Easy, Confident, success |
 | `--medium` | `#D97706` | `#FBBF24` | Medium, To Revise, warning |
@@ -154,9 +154,11 @@ Badges use the token at ~12–15% alpha for background and the full token for te
 (`bg-easy/15 text-easy`). Revision columns: To Revise = `medium`, Revising = `primary`,
 Confident = `easy`.
 
-Brand gradient utility (define once in CSS): `.bg-brand { background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }`
-and `.text-brand` (gradient text). Use for: logo mark, active nav indicator bar, primary CTA hover glow,
-selected window pill, chart line highlight. Never for page/card backgrounds.
+Logo gradient utility (define once in CSS): `.bg-brand { background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to)); }`
+— a tonal indigo (same hue, light → dark), used **only for the logo mark** (and the favicon). Every other
+accent (active nav bar, selection bars, key-insight edge, progress) is solid `--primary`; the selected
+window pill is a neutral chip like the other segmented controls. *(Changed 2026-11-28 — the old
+indigo → violet gradient looked muddy on small pills and invisible on 2–3px bars.)*
 
 ### 4.3 Typography
 - **Geist** (sans) for UI, **Geist Mono** for code, kbd, complexities (`O(n log n)`), ratings.
@@ -365,8 +367,8 @@ Index: `(problem_id, date)`, `date`, `type`.
 | date | text not null | YYYY-MM-DD |
 | is_rated | int bool not null default 1 | |
 | rank | int null | |
-| rating_before | int null | |
-| rating_after | int null | |
+| rating_before | int null | no longer entered (2026-11-28); kept so old data survives |
+| rating_after | int null | no longer entered (2026-11-28); kept so old data survives |
 | problems_total | int null | number of problems in the contest |
 | notes_md | text not null default '' | post-contest reflection |
 | created_at / updated_at | text | |
@@ -500,11 +502,11 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 
 ### Contests
 - `GET /api/contests?platform=` → Contest[] (newest first) each with `solvedInContest`, `upsolved`,
-  `upsolvePending`, `ratingDelta`.
+  `upsolvePending`. Create/patch inputs no longer take ratings (unknown keys are stripped).
 - `POST /api/contests`, `GET /api/contests/:id` (with its problems), `PATCH /api/contests/:id`, `DELETE /api/contests/:id`
   (problems keep existing; their contest link is nulled). POST (201) and PATCH return `ContestDetail`.
 - `GET /api/contests/upsolve` → `ProblemListItem & { contest: { id, name, date } }[]` with `contest_result = upsolve_pending` (oldest contest first). Pending problems whose contest was deleted are not listed.
-- `GET /api/contests/rating-history?platform=` → `{ date, rating, contestId, name, platform, rank, ratingDelta }[]` (rated only, with rating_after).
+- ~~`GET /api/contests/rating-history`~~ — removed 2026-11-28 with the rating chart (see §9.11).
 
 ### Todos
 - `GET /api/todos?status=active|done|all` → Todo[] (active by position; done by done_at desc). Each Todo carries `problem: { id, title, platform } | null` for the link chip.
@@ -571,8 +573,8 @@ Base `/api`. JSON in/out. Validation errors → 400 with zod issues in `details`
 Sidebar badges: Revision shows To Revise count; Contests shows upsolve-pending count; Todos shows active count.
 
 ### 9.2 App shell
-- **Sidebar** (shadcn `sidebar`): logo (gradient mark + "Cortex" + tagline on hover/expanded),
-  nav items, active item with gradient indicator bar, collapse with `mod+b`.
+- **Sidebar** (shadcn `sidebar`): logo (tonal gradient mark + "Cortex" + tagline on hover/expanded),
+  nav items, active item with indigo indicator bar, collapse with `mod+b`.
 - **Top bar**: page title/breadcrumb, search button showing `Ctrl K` (opens palette), **New problem**
   primary button (`N`), theme toggle (sun/moon/monitor menu).
 - Global: `QueryClientProvider` (staleTime 30s, refetchOnWindowFocus true, retry 1), `Toaster`
@@ -620,11 +622,12 @@ After save: toast "Logged Two Sum" with **Open** action. Target: logging a probl
 - Empty state: "Log your first problem" + `N` hint.
 
 ### 9.6 Problem detail page
-Layout: main column (≈ 2/3) + right meta panel (≈ 1/3, sticky).
+Layout: main column (≈ 2/3) + right meta panel (≈ 1/3, sticky). Side by side from 1280px (`xl`); below that the meta panel
+stacks under the main column (at 1024px with the sidebar open the content area is only ~690px).
 - **Header**: title (inline editable), platform badge, difficulty badge, external link button (`o`),
   star (`s`), revision status dropdown (also `r` cycles none → to_revise → revising → confident),
   more menu (edit metadata, delete).
-- **Key insight** callout at top: gradient-left-border card, editable inline (single line / short
+- **Key insight** callout at top: indigo-left-border card, editable inline (single line / short
   markdown). In revision session it is hidden until revealed.
 - **Tabs**: Notes · Solutions (N) · History (N). Remember last tab per session.
   - **Notes**: markdown editor (see 9.7) with modes Edit / Split / Preview (`mod+/` cycles Edit↔Preview).
@@ -680,15 +683,15 @@ from any column. Log revision (`1`) logs a revision dated today directly (once p
 re-solve dialog skips the board follow-up toast (the session's own moves replace it).
 
 ### 9.11 Contests (`/contests`, `/contests/:id`)
-- List page: rating line chart (platform tabs; points = contests with rating_after; tooltip with name,
-  rank, delta; tabs only when ≥ 2 platforms, default = platform with the most rated contests, choice in
-  `?platform=`; current / peak rating above the chart; click a point → contest), table of contests (date, platform, name, rank, Δ rating colored, solved in contest /
+- List page: table of contests (date, platform, name, unrated badge, rank, solved in contest /
   upsolved / pending), **Upsolve queue** card listing pending problems. **New contest** dialog.
-- Detail page: header (name, platform, date, link, rated), stat row (rank, rating before → after, Δ,
-  solved X / total), problems list with contest result badges and quick actions (mark upsolved via
+  (The rating line chart was removed on 2026-11-28: ratings are typed by hand, so the chart is only
+  right if every rated contest is logged, and each platform already shows the real graph. The rating
+  fields went with it — ratings live on the platforms; Cortex keeps rank and the Rated flag.)
+- Detail page: header (name, platform, date, link, rated), stat row (rank + "Unrated contest" note,
+  solved X / total, upsolved X / leftover), problems list with contest result badges and quick actions (mark upsolved via
   log attempt), **Add problem** (opens quick add prefilled with contest), reflection notes (markdown, autosave).
-- New / Edit contest dialog: name, platform, date (≤ today), link, Rated switch (unrated hides the
-  rating fields and saves them as null), rank, problems total, rating before / after with a live Δ.
+- New / Edit contest dialog: name, platform, date (≤ today), link, Rated switch, rank, problems total.
   Creating navigates to the new contest. Delete (ConfirmDialog) keeps the problems, unlinked.
 - **Add problem** prefill: platform, source = contest, this contest, result = In contest, attempt date =
   contest date (kept for "save & add another"). Pages open quick add with `useOpenQuickAdd()(prefill)`.
@@ -718,7 +721,9 @@ remembered in localStorage) and **source toggle** (All / Practice / Contest).
 3. **Breakdown row**: (a) Patterns — horizontal bar chart by category, click a bar → expands to that
    category's patterns; (b) Difficulty — label counts (Easy/Medium/Hard) + rating bucket bars.
 4. **Row**: Top mistakes (ranked list with counts, mini bars and "last: 3d ago"; hovering a row shows
-   the mistake description) · Weak patterns (struggle rate bars) · Platforms (simple bar list, no pie/donut).
+   the mistake description) · Weak patterns (struggle rate bars) · Platforms (one split bar of the window's
+   solved problems + legend with count and share; fixed color per platform, LeetCode / Codeforces /
+   CodeChef / AtCoder get the four series colors, the rest share a neutral "Other" slice; no pie/donut).
 5. **Row**: Revision board summary (3 counts, button to board), Upsolve pending count, Recent activity list (last 10).
 Every card has skeletons and empty states ("No activity in this window").
 The source toggle lives in the URL (`?source=`, omitted for All); the window in `localStorage["cortex-dashboard-window"]`.
@@ -841,7 +846,7 @@ Don't recreate what exists.**
 
 **0.3 Theme & typography**
 - Do: implement §4 tokens in `index.css` (light + dark, `@theme inline` mappings incl. easy/medium/hard,
-  heat-0..4, brand, highlight, chart-1..5), `.bg-brand` / `.text-brand`, `.markdown` base styles
+  heat-0..4, brand, highlight, chart-1..5), `.bg-brand`, `.markdown` base styles
   placeholder, Geist + Geist Mono, `ThemeProvider` + pre-paint script, theme toggle component.
 - Accept: toggling Light/Dark/System works and persists; no flash on reload in dark; a temporary
   `/_ui` preview route shows buttons, badges (easy/medium/hard), heat swatches, card, input in both modes
@@ -852,7 +857,7 @@ Don't recreate what exists.**
   with shadcn `sidebar` (collapsible), top bar (search button, New problem button — opens placeholder
   dialog, theme toggle), providers (§9.2), error boundary, 404 page. Common components: `PageHeader`,
   `EmptyState`, `Kbd`, `ErrorState`.
-- Accept: every route reachable from the sidebar; active state with gradient indicator; collapse works
+- Accept: every route reachable from the sidebar; active state with indicator bar; collapse works
   and persists; layout looks polished in both themes at 1280px and 1024px.
 
 **0.5 Shortcut system**
@@ -976,6 +981,7 @@ add problem prefilled, reflection notes.
 - Accept: logging an upsolve moves the problem from pending to upsolved and updates counts.
 
 **6.2 Rating chart** — shadcn chart (Recharts) line chart with platform tabs and rich tooltip.
+*(Removed 2026-11-28 — see §9.11 and the PROGRESS.md decisions log.)*
 - Accept: chart reads well in both themes; empty state when no rated contests.
 
 ### Phase 7 — Dashboard

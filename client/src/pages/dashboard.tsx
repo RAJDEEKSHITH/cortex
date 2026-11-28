@@ -44,7 +44,11 @@ export function DashboardPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <MistakesCard query={mistakes} />
           <WeakPatternsCard query={weakPatterns} />
-          <PlatformsCard query={breakdown} className="md:col-span-2 xl:col-span-1" />
+          <PlatformsCard
+            query={breakdown}
+            window={window}
+            className="md:col-span-2 xl:col-span-1"
+          />
         </div>
         <div className="grid items-start gap-4 xl:grid-cols-3">
           <BoardSummaryCard query={summary} />

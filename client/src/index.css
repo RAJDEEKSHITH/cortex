@@ -63,6 +63,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -105,8 +109,8 @@
   --sidebar-border: #e3e5ec;
   --sidebar-ring: #5b4fe0;
 
-  --brand-from: #4f46e5;
-  --brand-to: #9333ea;
+  --brand-from: #7a6ff2;
+  --brand-to: #4a3ecf;
   --highlight: #0891b2;
   --easy: #059669;
   --medium: #d97706;
@@ -124,6 +128,12 @@
   --chart-3: #059669;
   --chart-4: #d97706;
   --chart-5: #e11d48;
+  /* Categorical series (dashboard platform split). Validated as a set: every pair stays apart for
+     normal and colour-blind vision on the card surface — change them together, re-validate. */
+  --series-1: #5b4fe0;
+  --series-2: #0891b2;
+  --series-3: #e11d48;
+  --series-4: #d97706;
 }
 
 .dark {
@@ -157,8 +167,8 @@
   --sidebar-border: #1c1f2b;
   --sidebar-ring: #7c6cf6;
 
-  --brand-from: #6366f1;
-  --brand-to: #a855f7;
+  --brand-from: #8b80f8;
+  --brand-to: #5a4be6;
   --highlight: #22d3ee;
   --easy: #34d399;
   --medium: #fbbf24;
@@ -176,17 +186,16 @@
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #fb7185;
+  --series-1: #7c6cf6;
+  --series-2: #0891b2;
+  --series-3: #e11d48;
+  --series-4: #d97706;
 }
 
-/* Brand gradient — use sparingly (logo, active nav bar, CTA accents, chart highlight). */
+/* Logo only: a tonal indigo gradient (same hue, light → dark, centred on --primary) for depth.
+   Every other accent — active nav bar, selection bars, progress — is solid --primary. */
 @utility bg-brand {
   background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
-}
-
-@utility text-brand {
-  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
-  background-clip: text;
-  color: transparent;
 }
 
 @layer base {
@@ -216,6 +225,22 @@
 .theme-switching,
 .theme-switching * {
   transition: none !important;
+}
+
+/*
+ * Reduced motion safety net: app code already guards its own motion with `motion-safe:`, this also
+ * covers the shadcn popup animations and dnd-kit's sortable shifts (inline styles, hence !important).
+ * Spinners keep turning — a frozen one reads as "stuck", and it's a status signal, not decoration.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Rendered markdown typography (§9.7) — the one definition, no typography plugin. */

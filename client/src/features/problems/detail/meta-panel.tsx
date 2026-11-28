@@ -13,7 +13,7 @@ export function MetaPanel({ problem }: { problem: ProblemDetail }) {
   return (
     <aside
       aria-label="Problem details"
-      className="space-y-4 rounded-xl border bg-card p-4 lg:sticky lg:top-20"
+      className="space-y-4 rounded-xl border bg-card p-4 xl:sticky xl:top-20"
     >
       <MetaPatterns patterns={problem.patterns} save={save} pending={pending} />
       <MetaTags tags={problem.tags} save={save} pending={pending} />

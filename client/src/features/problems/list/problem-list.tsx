@@ -1,15 +1,24 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import type { ProblemListItem } from "@cortex/shared"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { Button } from "@/components/ui/button"
 import { LogAttemptDialog } from "@/features/attempts/log-attempt-dialog"
+import { KeyHints, type KeyHint } from "@/features/shortcuts/key-hints"
 import { useShortcut } from "@/features/shortcuts/shortcut-context"
 import { useDeleteProblem } from "../hooks/use-problem-mutations"
 import { ProblemContextMenu } from "./problem-context-menu"
 import { ProblemRow, ROW_GRID } from "./problem-row"
 import { useProblemActions } from "./use-problem-actions"
+
+const LIST_HINTS: KeyHint[] = [
+  { ids: ["list.next", "list.prev"], label: "select" },
+  { ids: ["list.open"], label: "open" },
+  { ids: ["list.star"], label: "star" },
+  { ids: ["list.to-revise"], label: "to revise" },
+  { ids: ["list.log-attempt"], label: "log" },
+]
 
 interface ProblemListProps {
   items: ProblemListItem[]
@@ -28,6 +37,14 @@ export function ProblemList({ items, total, hasMore, loadingMore, onLoadMore }: 
   const [logFor, setLogFor] = useState<ProblemListItem | null>(null)
   const [deleteFor, setDeleteFor] = useState<ProblemListItem | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
+
+  // Stable row callbacks (rows are memoized); they read the latest actions through a ref.
+  const actionsRef = useRef(actions)
+  useLayoutEffect(() => {
+    actionsRef.current = actions
+  })
+  const openRow = useCallback((p: ProblemListItem) => actionsRef.current.open(p), [])
+  const toggleRowStar = useCallback((p: ProblemListItem) => actionsRef.current.toggleStar(p), [])
 
   // Selection is by id so it survives refetches and "Load more"; a vanished row clears it.
   const index = items.findIndex((p) => p.id === selectedId)
@@ -79,7 +96,7 @@ export function ProblemList({ items, total, hasMore, loadingMore, onLoadMore }: 
         <span>Problem</span>
         <span />
         <span>Difficulty</span>
-        <span className="hidden lg:block">Patterns</span>
+        <span className="hidden xl:block">Patterns</span>
         <span />
         <span className="hidden lg:block" />
         <span className="text-right">Solved</span>
@@ -108,24 +125,27 @@ export function ProblemList({ items, total, hasMore, loadingMore, onLoadMore }: 
               key={item.id}
               item={item}
               selected={item.id === selectedId}
-              onOpen={() => actions.open(item)}
-              onSelect={() => setSelectedId(item.id)}
-              onToggleStar={() => actions.toggleStar(item)}
+              onOpen={openRow}
+              onSelect={setSelectedId}
+              onToggleStar={toggleRowStar}
             />
           ))}
         </ul>
       </ProblemContextMenu>
 
-      <div className="mt-4 flex items-center justify-center gap-3 text-xs text-muted-foreground">
-        <span className="tabular-nums">
-          Showing {items.length} of {total}
-        </span>
-        {hasMore && (
-          <Button variant="outline" size="sm" onClick={onLoadMore} disabled={loadingMore}>
-            {loadingMore && <Loader2 className="animate-spin" />}
-            Load more
-          </Button>
-        )}
+      <div className="mt-4 flex items-center justify-between gap-3 px-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3">
+          <span className="tabular-nums">
+            Showing {items.length} of {total}
+          </span>
+          {hasMore && (
+            <Button variant="outline" size="sm" onClick={onLoadMore} disabled={loadingMore}>
+              {loadingMore && <Loader2 className="animate-spin" />}
+              Load more
+            </Button>
+          )}
+        </div>
+        <KeyHints hints={LIST_HINTS} />
       </div>
 
       <LogAttemptDialog problem={logFor} onClose={() => setLogFor(null)} />

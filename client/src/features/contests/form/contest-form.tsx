@@ -2,7 +2,6 @@ import { useState, type ChangeEvent } from "react"
 import { Loader2 } from "lucide-react"
 import { todayLocal, type Contest, type ContestDetail } from "@cortex/shared"
 import { FormField } from "@/components/common/form-field"
-import { RatingDelta } from "@/components/common/rating-delta"
 import { Button } from "@/components/ui/button"
 import { DialogClose, DialogFooter } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -14,7 +13,6 @@ import { useCreateContest, useUpdateContest } from "../hooks/use-contest-mutatio
 import {
   contestFormFrom,
   parseContestForm,
-  previewDelta,
   type ContestField,
   type ContestFieldErrors,
   type ContestForm as FormState,
@@ -55,7 +53,7 @@ export function ContestForm({ contest, onSaved }: ContestFormProps) {
 
   useShortcut("dialog.submit", submit)
 
-  const numberInput = (key: "rank" | "ratingBefore" | "ratingAfter" | "problemsTotal") => ({
+  const numberInput = (key: "rank" | "problemsTotal") => ({
     id: `cf-${key}`,
     inputMode: "numeric" as const,
     value: form[key],
@@ -63,8 +61,6 @@ export function ContestForm({ contest, onSaved }: ContestFormProps) {
     "aria-invalid": errors[key] !== undefined || undefined,
     className: "tabular-nums",
   })
-
-  const delta = previewDelta(form)
 
   return (
     <>
@@ -112,41 +108,19 @@ export function ContestForm({ contest, onSaved }: ContestFormProps) {
           <span>
             <span className="block text-[13px] font-medium">Rated</span>
             <span className="block text-xs text-muted-foreground">
-              Rated contests with a rating after appear on the rating chart.
+              Counted toward your rating on the platform.
             </span>
           </span>
           <Switch checked={form.isRated} onCheckedChange={(checked) => set("isRated", checked)} />
         </label>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3">
           <FormField label="Rank" htmlFor="cf-rank" error={errors.rank}>
             <Input placeholder="1234" {...numberInput("rank")} />
           </FormField>
           <FormField label="Problems" htmlFor="cf-problemsTotal" error={errors.problemsTotal}>
             <Input placeholder="6" {...numberInput("problemsTotal")} />
           </FormField>
-          {form.isRated && (
-            <>
-              <FormField
-                label="Rating before"
-                htmlFor="cf-ratingBefore"
-                error={errors.ratingBefore}
-              >
-                <Input placeholder="1452" {...numberInput("ratingBefore")} />
-              </FormField>
-              <FormField label="Rating after" htmlFor="cf-ratingAfter" error={errors.ratingAfter}>
-                <div className="relative">
-                  <Input placeholder="1531" {...numberInput("ratingAfter")} />
-                  {delta !== null && (
-                    <RatingDelta
-                      delta={delta}
-                      className="pointer-events-none absolute inset-y-0 right-2 text-xs"
-                    />
-                  )}
-                </div>
-              </FormField>
-            </>
-          )}
         </div>
       </div>
       <DialogFooter>

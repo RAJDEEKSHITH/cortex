@@ -3,7 +3,6 @@ import {
   contestListQuerySchema,
   contestPatchInputSchema,
   idParamsSchema,
-  ratingHistoryQuerySchema,
 } from "@cortex/shared"
 import { Router } from "express"
 import type { Db } from "../db/client"
@@ -14,7 +13,6 @@ import {
   getContestDetail,
   listContests,
   patchContest,
-  ratingHistory,
   upsolveQueue,
 } from "../services/contests"
 
@@ -28,10 +26,6 @@ export function contestsRouter(db: Db): Router {
   // Before `/contests/:id`.
   r.get("/contests/upsolve", (_req, res) => {
     res.json(upsolveQueue(db))
-  })
-
-  r.get("/contests/rating-history", validate({ query: ratingHistoryQuerySchema }), (req, res) => {
-    res.json(ratingHistory(db, req.query))
   })
 
   r.post("/contests", validate({ body: contestCreateInputSchema }), (req, res) => {

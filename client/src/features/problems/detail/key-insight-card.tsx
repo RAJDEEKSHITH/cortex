@@ -36,7 +36,7 @@ export function KeyInsightCard({ value, onSave }: KeyInsightCardProps) {
       aria-label="Key insight"
       className="group/insight relative overflow-hidden rounded-xl border bg-card py-3 pr-3 pl-5"
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-brand" />
+      <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" />
       <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
         <Lightbulb className="size-3.5" /> Key insight
       </div>

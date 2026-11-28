@@ -226,8 +226,6 @@ export function insertSeedData(tx: Tx): { problems: number; attempts: number } {
         date: dateAgo(c.ago),
         isRated: true,
         rank: c.rank,
-        ratingBefore: c.ratingBefore,
-        ratingAfter: c.ratingAfter,
         problemsTotal: c.problemsTotal,
         notesMd: c.notes,
         createdAt,

@@ -31,7 +31,7 @@ function NavEntry({ item, active, count }: NavEntryProps) {
       {active && (
         <span
           aria-hidden
-          className="bg-brand absolute top-1.5 bottom-1.5 -left-2 w-[3px] rounded-r-full motion-safe:animate-in motion-safe:fade-in-0"
+          className="bg-primary absolute top-1.5 bottom-1.5 -left-2 w-[3px] rounded-r-full motion-safe:animate-in motion-safe:fade-in-0"
         />
       )}
       <SidebarMenuButton

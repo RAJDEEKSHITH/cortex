@@ -47,7 +47,10 @@ export function SortableBoardCard({
       )}
     >
       {selected && (
-        <span aria-hidden className="bg-brand absolute top-3 bottom-3 left-0 w-0.5 rounded-full" />
+        <span
+          aria-hidden
+          className="bg-primary absolute top-3 bottom-3 left-0 w-0.5 rounded-full"
+        />
       )}
       <BoardCardBody card={card} column={column} />
     </li>

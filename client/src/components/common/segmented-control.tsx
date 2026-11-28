@@ -22,6 +22,10 @@ interface SegmentedControlProps<T extends string> {
   className?: string
 }
 
+/** Segment item classes, shared with the dashboard window pills so both toggles look the same. */
+export const SEGMENT_ITEM_CLASS =
+  "px-3 text-muted-foreground transition-[color,background-color,box-shadow] duration-150 hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-secondary"
+
 /** Single-choice pill group (Easy / Medium / Hard, outcomes, Practice / Contest). */
 export function SegmentedControl<T extends string>({
   options,
@@ -60,10 +64,7 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           size="sm"
-          className={cn(
-            "px-3 text-muted-foreground transition-[color,background-color,box-shadow] duration-150 hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-secondary",
-            value === option.value && option.pressedClassName
-          )}
+          className={cn(SEGMENT_ITEM_CLASS, value === option.value && option.pressedClassName)}
         >
           {option.label}
         </ToggleGroupItem>

@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react"
+import { memo, type MouseEvent } from "react"
 import { Link } from "react-router-dom"
 import { FileCode2, Star } from "lucide-react"
 import type { ProblemListItem } from "@cortex/shared"
@@ -11,26 +11,40 @@ import { PlatformBadge } from "@/components/common/platform-badge"
 import { RevisionStatusBadge } from "@/components/common/revision-status-badge"
 import { cn } from "@/lib/utils"
 
-/** Shared with the header row so columns line up. */
+/**
+ * Shared with the header row so columns line up. Solutions count from `lg`, patterns from `xl`:
+ * at 1024px with the sidebar open the list is only ~690px wide, and the patterns column (which
+ * fills its 17rem before the `1fr` title gets any space) would squeeze titles to nothing.
+ */
 export const ROW_GRID =
-  "grid grid-cols-[1.75rem_minmax(0,1fr)_2.75rem_4rem_1.5rem_4.5rem_1.25rem] items-center gap-x-3 lg:grid-cols-[1.75rem_minmax(0,1fr)_2.75rem_4rem_minmax(0,17rem)_1.5rem_2.5rem_4.5rem_1.25rem]"
+  "grid grid-cols-[1.75rem_minmax(0,1fr)_2.75rem_4rem_1.5rem_4.5rem_1.25rem] items-center gap-x-3 lg:grid-cols-[1.75rem_minmax(0,1fr)_2.75rem_4rem_1.5rem_2.5rem_4.5rem_1.25rem] xl:grid-cols-[1.75rem_minmax(0,1fr)_2.75rem_4rem_minmax(0,17rem)_1.5rem_2.5rem_4.5rem_1.25rem]"
 
 interface ProblemRowProps {
   item: ProblemListItem
   selected: boolean
-  onOpen: () => void
+  onOpen: (item: ProblemListItem) => void
   /** Focus inside the row selects it, so `enter` acts on the focused row. */
-  onSelect: () => void
-  onToggleStar: () => void
+  onSelect: (id: number) => void
+  onToggleStar: (item: ProblemListItem) => void
 }
 
-export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: ProblemRowProps) {
+/**
+ * Memoized: `j`/`k` changes the selection on every key press, and only the two rows whose
+ * `selected` flipped should re-render (the callbacks are stable, items keep their identity).
+ */
+export const ProblemRow = memo(function ProblemRow({
+  item,
+  selected,
+  onOpen,
+  onSelect,
+  onToggleStar,
+}: ProblemRowProps) {
   const [first, second, ...rest] = item.patterns
 
   function onClick(event: MouseEvent<HTMLLIElement>) {
     // Links and buttons inside the row do their own thing.
     if ((event.target as HTMLElement).closest("a, button")) return
-    onOpen()
+    onOpen(item)
   }
 
   return (
@@ -38,7 +52,7 @@ export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: P
       data-problem-id={item.id}
       data-selected={selected || undefined}
       onClick={onClick}
-      onFocus={onSelect}
+      onFocus={() => onSelect(item.id)}
       className={cn(
         ROW_GRID,
         "relative h-11 cursor-pointer rounded-lg px-2 transition-colors duration-150 hover:bg-muted/70",
@@ -46,13 +60,16 @@ export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: P
       )}
     >
       {selected && (
-        <span aria-hidden className="bg-brand absolute top-2 bottom-2 left-0 w-0.5 rounded-full" />
+        <span
+          aria-hidden
+          className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
+        />
       )}
       <button
         type="button"
         aria-label={item.isStarred ? "Unstar" : "Star"}
         aria-pressed={item.isStarred}
-        onClick={onToggleStar}
+        onClick={() => onToggleStar(item)}
         className="grid size-7 place-items-center rounded-md text-muted-foreground/50 transition-colors hover:bg-muted hover:text-medium"
       >
         <Star
@@ -64,7 +81,7 @@ export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: P
       </button>
       <Link
         to={`/problems/${item.id}`}
-        className="truncate font-medium outline-none hover:text-primary focus-visible:underline"
+        className="truncate font-medium rounded-sm outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         {item.title}
       </Link>
@@ -76,7 +93,7 @@ export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: P
           rating={item.rating}
         />
       </span>
-      <span className="hidden min-w-0 items-center gap-1 lg:flex">
+      <span className="hidden min-w-0 items-center gap-1 xl:flex">
         {first && <PatternChip pattern={first} showCategory={false} className="max-w-32" />}
         {second && <PatternChip pattern={second} showCategory={false} className="max-w-32" />}
         {rest.length > 0 && (
@@ -102,4 +119,4 @@ export function ProblemRow({ item, selected, onOpen, onSelect, onToggleStar }: P
       <RevisionStatusBadge status={item.revisionStatus} dotOnly />
     </li>
   )
-}
+})

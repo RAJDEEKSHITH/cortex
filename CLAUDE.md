@@ -63,7 +63,7 @@ and log it in the decisions log.
 | Markdown view | `react-markdown` + `remark-gfm` + `remark-math` + `rehype-katex` + **Shiki** for code blocks |
 | Command palette | `cmdk` (via shadcn `command`) |
 | Toasts | `sonner` (via shadcn `sonner`) |
-| Charts | shadcn `chart` (Recharts) — heatmap is a **custom SVG component**, not a library |
+| Charts | custom SVG / CSS components (heatmap, bars). Recharts was removed with the rating chart (2026-11-28); re-add shadcn `chart` only if a real chart needs it |
 | Dates | `date-fns` |
 | Validation | **zod** (schemas live in `shared`, used by both client and server) |
 | Server | Node + **Express 5** + TypeScript, run with **tsx** (never compiled for running) |
@@ -205,8 +205,9 @@ The user wants the UI **top-notch: modern, sophisticated, smooth, fast**. Treat 
   **No hardcoded hex/rgb in components.** Use Tailwind utilities mapped to tokens
   (`bg-card`, `text-muted-foreground`, `text-easy`, `bg-heat-3`, …).
 - Both **light and dark** modes must look intentional. Check both for every new screen.
-- The brand gradient (indigo → violet) is used **sparingly**: logo, active nav indicator, primary
-  CTA accents, chart highlights. Never as large backgrounds.
+- **One accent color: solid indigo (`--primary`)** for buttons, the active nav bar, selection bars,
+  progress and highlights. The only gradient is the **logo's tonal indigo** (`bg-brand`, same hue light →
+  dark). Selected states in toggles are neutral chips, not filled color — filled indigo means "action".
 - Hierarchy through spacing, weight and muted colors — not borders everywhere, not heavy shadows.
 - Use `tabular-nums` for numbers in stats/tables.
 - Icons: `lucide-react` only, 16px inline / 18–20px in nav.

@@ -51,7 +51,7 @@ export function ContestProblems({ problems, onAdd, onLogUpsolve }: ContestProble
                 <div className="flex min-w-0 items-center gap-2">
                   <Link
                     to={`/problems/${p.id}`}
-                    className="truncate font-medium outline-none hover:text-primary focus-visible:underline"
+                    className="truncate font-medium rounded-sm outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {p.title}
                   </Link>

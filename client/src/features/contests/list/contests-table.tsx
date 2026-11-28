@@ -4,7 +4,6 @@ import { format } from "date-fns"
 import { formatRelative, parseDateStr, type ContestListItem } from "@cortex/shared"
 import { Hint } from "@/components/common/hint"
 import { PlatformBadge } from "@/components/common/platform-badge"
-import { RatingDelta } from "@/components/common/rating-delta"
 import { ContestCounts } from "./contest-counts"
 
 const HEAD = "h-9 px-3 text-left text-xs font-medium text-muted-foreground"
@@ -21,13 +20,12 @@ export function ContestsTable({ contests }: { contests: ContestListItem[] }) {
 
   return (
     <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
-      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
+      <table className="w-full min-w-[560px] table-fixed border-collapse text-sm">
         <thead>
           <tr className="border-b">
             <th className={`${HEAD} w-28`}>Date</th>
             <th className={HEAD}>Contest</th>
             <th className={`${HEAD} w-20 text-right`}>Rank</th>
-            <th className={`${HEAD} w-28 text-right`}>Rating</th>
             <th className={`${HEAD} w-36`}>Problems</th>
           </tr>
         </thead>
@@ -51,7 +49,7 @@ export function ContestsTable({ contests }: { contests: ContestListItem[] }) {
                   <Link
                     to={`/contests/${c.id}`}
                     title={c.name}
-                    className="truncate font-medium outline-none hover:text-primary focus-visible:underline"
+                    className="truncate font-medium rounded-sm outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {c.name}
                   </Link>
@@ -68,12 +66,6 @@ export function ContestsTable({ contests }: { contests: ContestListItem[] }) {
                 ) : (
                   `#${c.rank.toLocaleString()}`
                 )}
-              </td>
-              <td className={`${CELL} text-right`}>
-                <span className="inline-flex items-center justify-end gap-2 tabular-nums">
-                  {c.ratingAfter !== null && <span>{c.ratingAfter}</span>}
-                  <RatingDelta delta={c.ratingDelta} className="w-14 justify-end text-xs" />
-                </span>
               </td>
               <td className={CELL}>
                 <ContestCounts contest={c} />

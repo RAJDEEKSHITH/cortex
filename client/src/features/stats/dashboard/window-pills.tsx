@@ -1,5 +1,6 @@
 import { WINDOW_LABELS, WINDOWS, type StatsWindow } from "@cortex/shared"
 import { Hint } from "@/components/common/hint"
+import { SEGMENT_ITEM_CLASS } from "@/components/common/segmented-control"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { useShortcut } from "@/features/shortcuts/shortcut-context"
 import { ShortcutKbd } from "@/features/shortcuts/shortcut-kbd"
@@ -28,7 +29,7 @@ interface WindowPillsProps {
   onChange: (value: StatsWindow) => void
 }
 
-/** Today / 7d / 30d / 90d / 1y / All — keys `1`–`6`; the selected pill carries the brand gradient. */
+/** Today / 7d / 30d / 90d / 1y / All — keys `1`–`6`; styled like the source toggle next to it. */
 export function WindowPills({ value, onChange }: WindowPillsProps) {
   useShortcut(SHORTCUTS.today, () => onChange("today"))
   useShortcut(SHORTCUTS["7d"], () => onChange("7d"))
@@ -58,11 +59,7 @@ export function WindowPills({ value, onChange }: WindowPillsProps) {
             </span>
           }
         >
-          <ToggleGroupItem
-            value={w}
-            size="sm"
-            className="px-3 text-muted-foreground tabular-nums transition-[color,background-color,box-shadow] duration-150 hover:bg-transparent hover:text-foreground aria-pressed:bg-brand aria-pressed:text-primary-foreground aria-pressed:shadow-sm aria-pressed:hover:text-primary-foreground"
-          >
+          <ToggleGroupItem value={w} size="sm" className={`${SEGMENT_ITEM_CLASS} tabular-nums`}>
             {PILL_LABELS[w]}
           </ToggleGroupItem>
         </Hint>
