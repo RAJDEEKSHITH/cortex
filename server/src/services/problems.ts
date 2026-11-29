@@ -31,6 +31,7 @@ import {
 import type { Db, DbExecutor } from "../db/client"
 import { attempts, contests, problemPatterns, problems, problemTags } from "../db/schema"
 import { AppError, badRequest, found, notFound } from "../lib/errors"
+import { groupBy } from "../lib/group-by"
 import { insertAttempt, listProblemAttempts } from "./attempts"
 import { containsPattern, hasAnyPattern, PROBLEM_ID } from "./filters"
 import { columnEndPosition } from "./revision"
@@ -90,37 +91,25 @@ export const problemListSelection = {
 
 /** Pattern ids per problem, in the order they were added. */
 export function patternsOf(db: DbExecutor, problemIds: number[]): Map<number, PatternId[]> {
-  const map = new Map<number, PatternId[]>()
-  if (problemIds.length === 0) return map
+  if (problemIds.length === 0) return new Map()
   const rows = db
     .select({ problemId: problemPatterns.problemId, patternId: problemPatterns.patternId })
     .from(problemPatterns)
     .where(inArray(problemPatterns.problemId, problemIds))
     .orderBy(sql`rowid`)
     .all()
-  for (const row of rows) {
-    const list = map.get(row.problemId)
-    if (list) list.push(row.patternId)
-    else map.set(row.problemId, [row.patternId])
-  }
-  return map
+  return groupBy(rows, (r) => r.problemId, (r) => r.patternId)
 }
 
 function tagsOf(db: DbExecutor, problemIds: number[]): Map<number, string[]> {
-  const map = new Map<number, string[]>()
-  if (problemIds.length === 0) return map
+  if (problemIds.length === 0) return new Map()
   const rows = db
     .select({ problemId: problemTags.problemId, tag: problemTags.tag })
     .from(problemTags)
     .where(inArray(problemTags.problemId, problemIds))
     .orderBy(sql`rowid`)
     .all()
-  for (const row of rows) {
-    const list = map.get(row.problemId)
-    if (list) list.push(row.tag)
-    else map.set(row.problemId, [row.tag])
-  }
-  return map
+  return groupBy(rows, (r) => r.problemId, (r) => r.tag)
 }
 
 /** Adds `patterns` and `tags` to rows selected with `problemListSelection`. */

@@ -16,10 +16,11 @@ ensureSearchIndex(db)
 
 const app = createApp({ db, logRequests: env.isDev })
 
-app.listen(env.port, (error) => {
+// Loopback only: on any other interface, anyone on the same network could read or replace the data.
+app.listen(env.port, "127.0.0.1", (error) => {
   if (error) {
     logger.error(`Failed to start on port ${env.port}`, error)
     process.exit(1)
   }
-  logger.info(`${APP_NAME} API listening on http://localhost:${env.port} (db: ${env.dbPath})`)
+  logger.info(`${APP_NAME} API listening on http://127.0.0.1:${env.port} (db: ${env.dbPath})`)
 })

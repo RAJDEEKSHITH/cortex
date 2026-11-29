@@ -14,7 +14,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      "/api": "http://localhost:3001",
+      // 127.0.0.1, not localhost: the API listens on IPv4 loopback only, and localhost may resolve to ::1.
+      "/api": "http://127.0.0.1:3001",
     },
   },
 })

@@ -25,6 +25,7 @@ import {
   solutions,
 } from "../db/schema"
 import { fileStamp } from "../lib/dates"
+import { groupBy } from "../lib/group-by"
 
 type ProblemRow = typeof problems.$inferSelect
 type SolutionRow = typeof solutions.$inferSelect
@@ -125,30 +126,33 @@ export function renderProblemMarkdown({ problem: p, ...rest }: ProblemExport): s
   return lines.join("\n")
 }
 
-function groupBy<T, K>(rows: T[], key: (row: T) => K): Map<K, T[]> {
-  const map = new Map<K, T[]>()
-  for (const row of rows) {
-    const list = map.get(key(row))
-    if (list) list.push(row)
-    else map.set(key(row), [row])
-  }
-  return map
-}
-
 function loadExports(db: DbExecutor): ProblemExport[] {
-  const mistakesByAttempt = groupBy(db.select().from(attemptMistakes).all(), (m) => m.attemptId)
+  const mistakesByAttempt = groupBy(
+    db.select().from(attemptMistakes).all(),
+    (m) => m.attemptId,
+    (m) => m.mistakeId
+  )
   const attemptRows = db
     .select()
     .from(attempts)
     .orderBy(asc(attempts.date), asc(attempts.id))
     .all()
-    .map((a) => ({ ...a, mistakes: (mistakesByAttempt.get(a.id) ?? []).map((m) => m.mistakeId) }))
-  const attemptsBy = groupBy(attemptRows, (a) => a.problemId)
-  const patternsBy = groupBy(db.select().from(problemPatterns).all(), (r) => r.problemId)
-  const tagsBy = groupBy(db.select().from(problemTags).all(), (r) => r.problemId)
+    .map((a) => ({ ...a, mistakes: mistakesByAttempt.get(a.id) ?? [] }))
+  const attemptsBy = groupBy(attemptRows, (a) => a.problemId, (a) => a)
+  const patternsBy = groupBy(
+    db.select().from(problemPatterns).all(),
+    (r) => r.problemId,
+    (r) => r.patternId
+  )
+  const tagsBy = groupBy(
+    db.select().from(problemTags).all(),
+    (r) => r.problemId,
+    (r) => r.tag
+  )
   const solutionsBy = groupBy(
     db.select().from(solutions).orderBy(asc(solutions.position), asc(solutions.id)).all(),
-    (s) => s.problemId
+    (s) => s.problemId,
+    (s) => s
   )
   return db
     .select()
@@ -157,8 +161,8 @@ function loadExports(db: DbExecutor): ProblemExport[] {
     .all()
     .map((problem) => ({
       problem,
-      patterns: (patternsBy.get(problem.id) ?? []).map((r) => r.patternId),
-      tags: (tagsBy.get(problem.id) ?? []).map((r) => r.tag),
+      patterns: patternsBy.get(problem.id) ?? [],
+      tags: tagsBy.get(problem.id) ?? [],
       solutions: solutionsBy.get(problem.id) ?? [],
       attempts: attemptsBy.get(problem.id) ?? [],
     }))

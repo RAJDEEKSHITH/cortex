@@ -13,6 +13,7 @@ import { asc, desc, eq, inArray } from "drizzle-orm"
 import type { Db, DbExecutor } from "../db/client"
 import { attemptMistakes, attempts, problems } from "../db/schema"
 import { badRequest, found } from "../lib/errors"
+import { groupBy } from "../lib/group-by"
 import { recomputeProblemDerived } from "./problems"
 
 type AttemptRow = typeof attempts.$inferSelect
@@ -29,20 +30,14 @@ export interface AttemptValues {
 // ── Reads ───────────────────────────────────────────────────────────────────
 
 export function mistakesOf(db: DbExecutor, attemptIds: number[]): Map<number, MistakeId[]> {
-  const map = new Map<number, MistakeId[]>()
-  if (attemptIds.length === 0) return map
+  if (attemptIds.length === 0) return new Map()
   const rows = db
     .select()
     .from(attemptMistakes)
     .where(inArray(attemptMistakes.attemptId, attemptIds))
     .orderBy(asc(attemptMistakes.attemptId))
     .all()
-  for (const row of rows) {
-    const list = map.get(row.attemptId)
-    if (list) list.push(row.mistakeId)
-    else map.set(row.attemptId, [row.mistakeId])
-  }
-  return map
+  return groupBy(rows, (r) => r.attemptId, (r) => r.mistakeId)
 }
 
 export function withMistakes(db: DbExecutor, rows: AttemptRow[]): Attempt[] {

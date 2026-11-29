@@ -19,7 +19,6 @@ export const env = {
   /** Next to the database (server/data/backups by default), so a custom DB path keeps its own backups. */
   backupsDir: path.join(path.dirname(dbPath), "backups"),
   exportsDir: path.join(SERVER_ROOT, "exports"),
-  clientOrigin: "http://localhost:5173",
   version: pkg.version,
   isDev: process.env.NODE_ENV !== "production",
 } as const

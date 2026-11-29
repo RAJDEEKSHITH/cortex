@@ -77,7 +77,9 @@ React + TanStack Query  ── /api/* ──►  Vite proxy ─► Express 5 ─
   (`"main"` and `"types"` → `./src/index.ts`); Vite and tsx both compile it on the fly. No build step.
 - Server runs with `tsx watch` in dev and `tsx` for "start". `tsc --noEmit` is typecheck only.
 - Server module setup: `"type": "module"`, tsconfig `module: "ESNext"`, `moduleResolution: "Bundler"`.
-- Ports: client **5173**, server **3001**. Vite proxy: `/api` → `http://localhost:3001`.
+- Ports: client **5173**, server **3001**. Vite proxy: `/api` → `http://127.0.0.1:3001`.
+  The server listens on `127.0.0.1` only, rejects requests whose Host isn't `localhost` / `127.0.0.1` /
+  `[::1]` (400), and sends no CORS headers.
 - DB path default `server/data/cortex.db` (override with `CORTEX_DB_PATH`). Directory created on start.
 
 ### Package names & scripts
