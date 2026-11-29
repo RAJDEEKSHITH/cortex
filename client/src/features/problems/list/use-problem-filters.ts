@@ -42,6 +42,7 @@ function parseParams(params: URLSearchParams): ProblemListFilters {
     const parsed = SHAPE[key].safeParse(raw)
     if (parsed.success && parsed.data !== undefined) out[key] = parsed.data
   }
+  // Safe only while ProblemListFilters is derived from problemListQuerySchema (same keys, same value types).
   return out as ProblemListFilters
 }
 

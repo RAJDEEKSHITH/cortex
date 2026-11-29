@@ -13,16 +13,13 @@ import {
   type ResolvedTheme,
   type Theme,
 } from "./use-theme"
+import { readPref, writePref } from "./ui-prefs"
 
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 
 function readStoredTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY)
-    return isTheme(stored) ? stored : "system"
-  } catch {
-    return "system"
-  }
+  const stored = readPref(THEME_STORAGE_KEY)
+  return isTheme(stored) ? stored : "system"
 }
 
 function subscribeToSystem(onChange: () => void) {
@@ -53,11 +50,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next)
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next)
-    } catch {
-      // Storage unavailable (private mode) — theme still applies for this session.
-    }
+    writePref(THEME_STORAGE_KEY, next)
   }, [])
 
   const value = useMemo(

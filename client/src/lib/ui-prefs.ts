@@ -1,4 +1,4 @@
-// Small UI preferences in localStorage (theme lives in use-theme.ts). Never store app data here.
+// Small UI preferences in localStorage (the theme key lives in use-theme.ts). Never store app data here.
 
 export const PREF_KEYS = {
   sidebarOpen: "cortex-sidebar-open",
